@@ -1,0 +1,18 @@
+[project]
+name = "moe-temporal"
+version = "0.1.0"
+description = "Sticky routing for memory-efficient MoE inference"
+requires-python = ">=3.10"
+dependencies = [
+    "torch==2.4.0+cu121",
+    "numpy>=1.24",
+    "datasets>=2.14",
+    "transformers>=4.35",
+    "matplotlib>=3.7",
+]
+
+[tool.uv]
+package = false
+# cu121 supports SM 6.1+ (GTX 1080 Ti / Pascal).
+# cu126/cu130 only support SM 7.5+ (Turing and newer).
+extra-index-url = ["https://download.pytorch.org/whl/cu121"]

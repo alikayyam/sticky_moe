@@ -1,0 +1,25 @@
+# LaTeX
+*.tex
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.pdf
+*.synctex.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Data (large binary files)
+*.npy
+
+# Checkpoints and results
+out/
+out_old/
+
+# uv
+.python-version

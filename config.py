@@ -1,0 +1,90 @@
+"""
+Model and training configuration dataclasses.
+"""
+from dataclasses import dataclass, field
+from typing import Optional
+
+
+@dataclass
+class ModelConfig:
+    vocab_size: int = 50257       # GPT-2 BPE vocabulary
+    block_size: int = 256         # sequence length
+    n_layer: int = 4
+    n_head: int = 4
+    n_embd: int = 128
+    d_ff: int = 512               # hidden dim inside each expert FFN
+    n_experts: int = 4
+    top_k: int = 2
+    dropout: float = 0.0
+    # "standard" uses token hidden state as router input
+    # "oracle"   uses attention output (pre-projection) as router input
+    router_type: str = "standard"
+
+
+@dataclass
+class TrainingConfig:
+    # --- variant ---
+    # "baseline" : load-balance loss only
+    # "soft"     : + soft L2 consistency loss (lambda * L_consist)
+    # "hard"     : hard window logit bias (no extra loss term)
+    # "remoe"    : train baseline, then fine-tune only gate params with soft loss
+    # "oracle"   : baseline training but model uses oracle router type
+    variant: str = "baseline"
+
+    # --- data ---
+    dataset: str = "wikitext-2-raw-v1"
+
+    # --- optimiser ---
+    max_steps: int = 10_000
+    batch_size: int = 16
+    learning_rate: float = 3e-4
+    weight_decay: float = 0.1
+    grad_clip: float = 1.0
+    warmup_steps: int = 500
+    betas: tuple = (0.9, 0.95)
+
+    # --- loss coefficients ---
+    load_balance_coef: float = 0.01   # alpha  (load-balance auxiliary loss)
+    consistency_coef: float = 0.1     # lambda (soft consistency loss)
+    hard_window: int = 4              # W      (hard window size in tokens)
+    hard_bias: float = 10.0           # logit bonus for recently used experts
+
+    # --- ReMoE fine-tune phase ---
+    # Applied after main training; fine-tunes only gate (router) params
+    remoe_finetune_ratio: float = 0.10   # fraction of max_steps to fine-tune
+    remoe_lr: float = 1e-4
+
+    # --- logging / checkpointing ---
+    eval_interval: int = 500
+    log_interval: int = 50
+    out_dir: str = "out"
+    run_name: str = ""              # auto-set from variant + model_size if empty
+    seed: int = 42
+
+    # --- device ---
+    device: str = "cuda"            # falls back to cpu if cuda unavailable
+
+
+# --------------------------------------------------------------------------- #
+# Preset model sizes                                                           #
+# --------------------------------------------------------------------------- #
+
+SMALL = ModelConfig(
+    n_embd=128, n_layer=4, n_head=4,
+    n_experts=4, d_ff=512, block_size=256,
+)
+# Approx params (with weight tying):
+#   embed: 50257*128 = 6.4M   attn: 4*(4*128^2) = 0.26M
+#   MoE:   4 layers * 4 experts * 2*(128*512) = 2.1M
+#   Total ~ 8.8M (embedding-dominated)
+
+MEDIUM = ModelConfig(
+    n_embd=256, n_layer=4, n_head=8,
+    n_experts=4, d_ff=1024, block_size=256,
+)
+# Approx params (with weight tying):
+#   embed: 50257*256 = 12.9M  attn: 4*(4*256^2) = 1.05M
+#   MoE:   4 layers * 4 experts * 2*(256*1024) = 8.4M
+#   Total ~ 22.3M
+
+MODEL_SIZES = {"small": SMALL, "medium": MEDIUM}
