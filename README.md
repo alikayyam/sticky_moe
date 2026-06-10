@@ -270,3 +270,9 @@ other data dependencies.
 ## Citation
 
 If you use this code, please cite the accompanying paper (arXiv link TBD).
+
+---
+
+## License
+
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
