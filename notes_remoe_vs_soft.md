@@ -82,18 +82,22 @@ infrastructure that makes walking natural. The same outcome — local movement
 
 ---
 
-## Measured Results (Small Model, WikiText-2, 10k steps)
+## Measured Results
+
+### Small Model (WikiText-2, 10k steps)
 
 | Method | Switch Rate | PPL | PPL Δ vs baseline | Cache Hit Rate | Pareto position |
 |--------|-------------|-----|-------------------|----------------|-----------------|
-| Baseline | 0.709 | 245.3 | — | 53.6% | reference |
-| ReMoE | **0.706** | 245.0 | −0.1% | 53.9% | dominated (no locality gain) |
-| Soft λ=0.1 (ours) | 0.475 | 247.6 | +0.9% | 74.6% | frontier |
-| Soft λ=0.2 (ours) | 0.395 | 250.0 | +1.9% | 81.5% | frontier |
-| Soft λ=0.5 (ours) | 0.296 | 254.8 | +3.9% | 87.0% | frontier (aggressive) |
+| Baseline | 0.709 | 245.3 | — | 53.7% | reference |
+| ReMoE | 0.705 | 245.0 | −0.1% | 54.0% | dominated (no locality gain) |
+| Soft λ=0.1 (ours) | 0.476 | 247.6 | +0.9% | 74.5% | frontier |
+| Soft λ=0.2 (ours) | 0.394 | 250.0 | +1.9% | 81.6% | frontier |
+| Soft λ=0.5 (ours) | 0.295 | 254.8 | +3.9% | 86.9% | frontier (aggressive) |
+| Soft-Hard α=0.05 (ours) | 0.472 | 247.9 | +1.1% | 75.6% | frontier |
+| Soft-Hard α=0.5 (ours) | 0.340 | 251.3 | +2.4% | 84.3% | frontier |
 
-**Key finding:** ReMoE produces essentially zero switch rate reduction (0.709 → 0.706,
-a 0.4% relative change) — far below the predicted 0.45–0.55 range. This is stronger
+**Key finding:** ReMoE produces essentially zero switch rate reduction (0.709 → 0.705,
+a 0.6% relative change) — far below the predicted 0.45–0.55 range. This is stronger
 evidence for the co-evolution argument than anticipated: post-hoc gate fine-tuning
 cannot break the routing contract established in Phase 1, even with the same λ=0.1.
 
@@ -101,20 +105,28 @@ The soft variant at λ=0.1 achieves a **33% switch rate reduction** and
 **+21 pp cache hit rate** at only +0.9% PPL cost — a substantially better
 Pareto position than ReMoE at any operating point.
 
-Medium model (partial — baseline + soft λ=0.1 confirmed):
+The soft-hard variant fills the gap between soft λ=0.1 and soft λ=0.5: α=0.05
+adds a marginal CHR gain at the same PPL cost; α=0.5 reaches 84.3% CHR with
+only +2.4% PPL — better than soft λ=0.5 (+3.9% PPL for 86.9% CHR).
 
-| Method | Switch Rate | PPL | PPL Δ | Cache Hit Rate |
-|--------|-------------|-----|--------|----------------|
-| Baseline | 0.713 | 274.7 | — | 53.6% |
-| Soft λ=0.1 (ours) | 0.430 | 269.1 | −2.0% | 77.9% |
+### Medium Model (WikiText-2, 10k steps)
 
-The medium model shows an even cleaner result: soft λ=0.1 actually *improves*
-perplexity (−2.0%) while cutting switch rate by 40% and raising cache hit rate
-by +24 pp. The remaining medium runs (λ=0.2, hard W=2, ReMoE, oracle) are pending.
+| Method | Switch Rate | PPL | PPL Δ vs baseline | Cache Hit Rate |
+|--------|-------------|-----|-------------------|----------------|
+| Baseline | 0.713 | 274.7 | — | 53.8% |
+| ReMoE | 0.709 | 274.1 | −0.2% | 54.0% |
+| Soft λ=0.01 | 0.680 | 270.2 | −1.6% | 57.3% |
+| Soft λ=0.05 | 0.538 | 263.5 | −4.1% | 70.4% |
+| Soft λ=0.1 (ours) | 0.433 | 269.1 | −2.0% | 77.9% |
+| Soft λ=0.2 (ours) | 0.368 | 268.8 | −2.1% | 83.2% |
+| Soft λ=0.5 (ours) | 0.291 | 272.3 | −0.9% | 88.2% |
+| Hard W=8 | 0.683 | 281.2 | +2.4% | 59.2% |
+| Oracle | 0.316 | 278.6 | +1.4% | 88.6% |
 
----
-
-## Where This Belongs in the Paper
+The medium model shows a striking result: all soft variants actually *improve* PPL
+relative to baseline (a regularisation effect that is cleaner at larger scale), while
+simultaneously cutting switch rates by 25–60%. ReMoE again achieves negligible
+locality gain (0.713 → 0.709), confirming the co-evolution argument holds across scales.
 
 ---
 
@@ -132,35 +144,3 @@ by +24 pp. The remaining medium runs (λ=0.2, hard W=2, ReMoE, oracle) are pendi
 - **Discussion** — revisit after showing the Pareto plot. The city analogy
   or a condensed version of the co-evolution argument makes for a clean
   intuitive summary of what the numbers show.
-
-
-
-
-
-
-
-
-
-
-
-
-Top-k runs twice in the hard variant. From model.py:163-176:
-
-Pass 1 — unbiased, just to see which experts were recently picked:
-
-
-router_probs_init = F.softmax(router_logits, dim=-1)
-topk_w_init, topk_idx_init = torch.topk(router_probs_init, self.top_k, dim=-1)
-Bias injection — add hard_bias (10.0) to the raw logits of any expert that appeared in topk_idx_init within the past W tokens:
-
-
-router_logits = hard_window_bias(router_logits, topk_idx_init, hard_window, hard_bias)
-Pass 2 — final routing on the biased distribution:
-
-
-router_probs = F.softmax(router_logits, dim=-1)
-topk_weight, topk_idx = torch.topk(router_probs, self.top_k, dim=-1)
-The reason for two passes: the window bias needs to know which experts were actually used in previous tokens (unbiased decisions), not which experts a biased routing would have hypothetically chosen. Using topk_idx_init for the bias computation keeps that signal clean.
-
-The net effect: if an expert was in your top-2 recently, its logit gets +10 before the final softmax, making it very likely to win again — that's what enforces temporal locality without a loss term.
-

@@ -20,7 +20,7 @@ token. Their outputs are weighted by renormalised gate values and summed.
 **Base training objective:**
 
 ```
-L_total = L_lm  +  α · L_balance
+L_total = L_lm  +  μ · L_balance
 ```
 
 ### L_lm — Language Model Loss
@@ -54,7 +54,7 @@ The product `f_i · p_i` is minimised when all experts receive roughly equal
 traffic. Multiplying by `E` keeps the scale consistent regardless of the
 number of experts.
 
-`α = 0.01` keeps it small relative to `L_lm` — it is a regulariser, not the
+`μ = 0.01` keeps it small relative to `L_lm` — it is a regulariser, not the
 main objective. Too large and it overrides language learning just to enforce
 balanced routing.
 
@@ -67,7 +67,7 @@ control condition for all comparisons.
 
 **Loss:**
 ```
-L = L_lm  +  α · L_balance
+L = L_lm  +  μ · L_balance
 ```
 
 **When to use:** Always run this first. Its checkpoint is also the starting
@@ -79,7 +79,7 @@ uv run python train.py --variant baseline --model small
 ```
 
 **Expected behaviour:** Switch rate ~0.70–0.75 (most token transitions pick a
-different top-1 expert). LRU cache hit rate ~0.45–0.50.
+different top-1 expert). LRU cache hit rate ~0.45–0.55.
 
 ---
 
@@ -91,7 +91,7 @@ consecutive tokens.
 
 **Loss:**
 ```
-L = L_lm  +  α · L_balance  +  λ · L_consist
+L = L_lm  +  μ · L_balance  +  λ · L_consist
 
 L_consist = (1 / B(T-1)L) · Σ_{b,t,l}  ‖ g_{b,t}^l − g_{b,t-1}^l ‖²
 ```
@@ -117,8 +117,8 @@ L_consist = (1 / B(T-1)L) · Σ_{b,t,l}  ‖ g_{b,t}^l − g_{b,t-1}^l ‖²
 uv run python train.py --variant soft --lam 0.1 --model small
 ```
 
-**Expected behaviour:** Switch rate drops to ~0.30–0.45. LRU cache hit rate
-rises to ~0.65–0.75. Perplexity increase < 3% at λ = 0.1.
+**Expected behaviour:** Switch rate drops to ~0.30–0.50. LRU cache hit rate
+rises to ~0.65–0.87. Perplexity increase < 4% at λ = 0.1.
 
 ---
 
@@ -142,9 +142,10 @@ The bias is computed from a **detached** copy of the current-step routing
 assignments (shifted by one position in the sequence), so it does not flow
 gradients through the constraint — only through the expert computation itself.
 
-**Implementation detail:** The window computation is vectorised using a
-cumulative sum over the one-hot expert assignment tensor, avoiding any Python
-loop over the time dimension. See `model.py: hard_window_bias`.
+**Implementation detail:** Top-k runs twice. Pass 1 is unbiased to determine
+which experts were recently used; pass 2 applies the logit bias and produces
+the final routing. This keeps the window membership signal clean and gradient
+flow consistent.
 
 **Key hyperparameters:**
 - `--hard_window W` — window size in tokens (sweep: 2, 4, 8).
@@ -156,10 +157,10 @@ loop over the time dimension. See `model.py: hard_window_bias`.
 uv run python train.py --variant hard --hard_window 4 --model small
 ```
 
-**Expected behaviour:** Aggressive switch rate reduction (can reach < 0.20
-at W=8), but perplexity cost is higher than soft at equivalent locality.
-The hard constraint does not allow the router to override locality even when
-the language structure demands a genuine expert change.
+**Expected behaviour:** Switch rate reductions are aggressive at small W but
+perplexity cost is higher than soft at equivalent locality. The hard constraint
+does not allow the router to override locality even when the language structure
+demands a genuine expert change.
 
 **Difference from soft:** Soft learns a preference for locality; hard enforces
 it mechanically. Soft is more flexible and typically achieves a better
@@ -180,12 +181,12 @@ post-hoc on a converged model, as opposed to baking it in from the start
 
 **Phase 1 — Baseline training:**
 ```
-L = L_lm  +  α · L_balance        (all parameters, full max_steps)
+L = L_lm  +  μ · L_balance        (all parameters, full max_steps)
 ```
 
 **Phase 2 — Gate fine-tuning:**
 ```
-L = L_lm  +  α · L_balance  +  λ · L_consist
+L = L_lm  +  μ · L_balance  +  λ · L_consist
 ```
 Only `gate.weight` in each MoE layer has `requires_grad = True`. All
 attention, embedding, expert FFN, and LayerNorm parameters are frozen.
@@ -251,6 +252,54 @@ reimplementation.
 
 ---
 
+## Variant 6 — `soft_hard`
+
+**What it is:** Combines the soft chain consistency loss (which penalises
+adjacent-token routing drift) with an anchor consistency loss that pulls each
+token's routing distribution toward the window anchor — the first token of the
+current W-token window. The anchor loss uses a linear ramp weighting so that
+tokens later in the window face a stronger correction pull.
+
+**Loss:**
+```
+L = L_lm  +  μ · L_balance  +  λ · L_consist  +  α · L_anchor
+
+L_anchor = (1 / BL) · Σ_{b,l} mean over windows of:
+    (t − s) / W  ×  ‖ g_{b,t}^l − g_{b,s}^l ‖²
+```
+
+where `s` is the window start (anchor position) for the window containing
+token `t`, and `(t−s)/W` is a linear ramp from 0 to 1 across the window.
+
+The anchor loss provides window-level coherence on top of the chain loss:
+the chain loss ensures adjacent tokens are similar, while the anchor loss
+ensures late-window tokens have not drifted far from the window start even
+when drift accumulates across many small steps.
+
+**Key hyperparameters:**
+- `--lam λ` — chain consistency coefficient (recommended: 0.1).
+- `--anchor_coef α` — anchor loss coefficient (sweep: 0.05, 0.1, 0.5, 1.0).
+- `--hard_window W` — window size for anchor partitioning (recommended: 4).
+
+**CLI:**
+```bash
+uv run python train.py --variant soft_hard --lam 0.1 --anchor_coef 0.1 --hard_window 4 --model small
+```
+
+**Expected behaviour (small model, λ=0.1, W=4):**
+
+| α | PPL | PPL Δ% | Switch Rate | Cache Hit |
+|---|-----|--------|-------------|-----------|
+| 0.05 | 247.9 | +1.1% | 0.472 | 75.6% |
+| 0.1 | 248.1 | +1.2% | 0.448 | 77.3% |
+| 0.5 | 251.3 | +2.4% | 0.340 | 84.3% |
+| 1.0 | 254.0 | +3.5% | 0.334 | 85.8% |
+
+Low α (0.05) adds modest locality on top of soft λ=0.1. High α (0.5–1.0)
+approaches the cache hit rates of soft λ=0.5 but at a lower PPL cost.
+
+---
+
 ## Comparison Summary
 
 | Variant | Training phase | Arch change | Extra loss | Locality mechanism |
@@ -258,6 +307,7 @@ reimplementation.
 | `baseline` | from scratch | no | — | none |
 | `soft` | from scratch | no | L_consist (L2) | penalise distribution drift |
 | `hard` | from scratch | no | — | logit bias toward recent experts |
+| `soft_hard` | from scratch | no | L_consist + L_anchor (L2) | chain drift + window anchor pull |
 | `remoe` | post-hoc fine-tune | no | L_consist (L2) | gate-only fine-tuning |
 | `oracle` | from scratch | yes (router input) | — | stable routing input space |
 
@@ -267,10 +317,13 @@ reimplementation.
 
 Before finalising paper numbers, verify:
 
-- [ ] Lambda sweep done on small model (5 values of λ)
-- [ ] Hard window sweep done on small model (W ∈ {2, 4, 8})
-- [ ] Best λ and W confirmed before running medium model
-- [ ] Per-layer switch rates logged for all variants (in results JSON)
-- [ ] LRU cache hit rate reported at cache_size=2 for all variants
-- [ ] ReMoE Phase 1 checkpoint saved separately for inspection
-- [ ] Oracle router type confirmed via `model.cfg.router_type == "oracle"` in results
+- [x] Lambda sweep done on small model (5 values of λ ∈ {0.01, 0.05, 0.1, 0.2, 0.5})
+- [x] Hard window sweep done on small model (W ∈ {2, 4, 8})
+- [x] Soft-hard α sweep done on small model (α ∈ {0.05, 0.1, 0.5, 1.0}, λ=0.1, W=4)
+- [x] Best λ and W confirmed before running medium model
+- [x] Per-layer switch rates logged for all variants (in results JSON)
+- [x] LRU cache hit rate reported at cache_size=2 for all variants
+- [x] ReMoE Phase 1 checkpoint saved separately for inspection
+- [x] Oracle router type confirmed via `model.cfg.router_type == "oracle"` in results
+- [ ] Soft-hard medium model runs (λ=0.1, α sweep)
+- [ ] Per-layer switch rate plot (plot_layers.py) for all variants
