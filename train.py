@@ -1,10 +1,11 @@
 """
 Training script for sticky-routing MoE experiments.
 
-Supports five variants via --variant:
+Supports six variants via --variant:
   baseline  — standard MoE with load-balance loss only
   soft      — + soft L2 consistency loss (lambda controlled by --lam)
   hard      — hard-window logit bias (window W, no extra loss term)
+  soft_hard — soft chain loss + anchor window loss (alpha controlled by --anchor_coef)
   remoe     — train baseline, then fine-tune only gate params with soft loss
   oracle    — architecture uses attention output as router input (no extra loss)
 
@@ -12,6 +13,7 @@ Usage examples:
   python train.py --variant baseline --model small --run_name bl_small
   python train.py --variant soft --lam 0.1 --model small
   python train.py --variant hard --hard_window 4 --model small
+  python train.py --variant soft_hard --lam 0.1 --anchor_coef 0.1 --hard_window 4 --model small
   python train.py --variant remoe --lam 0.1 --model small
   python train.py --variant oracle --model small
 """
@@ -111,6 +113,7 @@ def train_phase(
     lr: float,
     params,        # iterable of parameters to optimise
     consistency_coef: float,
+    anchor_coef: float = 0.0,
     log_prefix: str = "",
     step_offset: int = 0,
 ) -> dict:
@@ -160,6 +163,8 @@ def train_phase(
             n_experts=model.cfg.n_experts,
             load_balance_coef=tcfg.load_balance_coef,
             consistency_coef=consistency_coef,
+            anchor_coef=anchor_coef,
+            anchor_window=tcfg.hard_window,
         )
 
         # --- backward ---
@@ -203,9 +208,10 @@ def train_phase(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--variant", type=str, default="baseline",
-                        choices=["baseline", "soft", "hard", "remoe", "oracle"])
+                        choices=["baseline", "soft", "hard", "soft_hard", "remoe", "oracle"])
     parser.add_argument("--model", type=str, default="small", choices=["small", "medium"])
-    parser.add_argument("--lam", type=float, default=0.1, help="Consistency loss coefficient")
+    parser.add_argument("--lam", type=float, default=0.1, help="Soft chain consistency loss coefficient (lambda)")
+    parser.add_argument("--anchor_coef", type=float, default=0.1, help="Anchor consistency loss coefficient (alpha)")
     parser.add_argument("--hard_window", type=int, default=4)
     parser.add_argument("--max_steps", type=int, default=10_000)
     parser.add_argument("--batch_size", type=int, default=16)
@@ -248,6 +254,8 @@ def main():
         run_name += f"_lam{args.lam}"
     if args.variant == "hard":
         run_name += f"_w{args.hard_window}"
+    if args.variant == "soft_hard":
+        run_name += f"_lam{args.lam}_a{args.anchor_coef}_w{args.hard_window}"
 
     tcfg = TrainingConfig(
         variant=args.variant,
@@ -257,6 +265,7 @@ def main():
         load_balance_coef=args.load_balance_coef,
         consistency_coef=args.lam,
         hard_window=args.hard_window,
+        anchor_coef=args.anchor_coef,
         out_dir=args.out_dir,
         run_name=run_name,
         seed=args.seed,
@@ -275,10 +284,11 @@ def main():
     print(f"Model: {args.model}  |  Parameters: {n_params:,}")
 
     # --- training ---
-    consistency_coef = tcfg.consistency_coef if args.variant in ("soft", "remoe") else 0.0
+    consistency_coef = tcfg.consistency_coef if args.variant in ("soft", "remoe", "soft_hard") else 0.0
+    anchor_coef = tcfg.anchor_coef if args.variant == "soft_hard" else 0.0
 
     if args.variant != "remoe":
-        # Single-phase training (baseline / soft / hard / oracle)
+        # Single-phase training (baseline / soft / hard / soft_hard / oracle)
         final_eval = train_phase(
             model=model,
             train_loader=train_loader,
@@ -289,6 +299,7 @@ def main():
             lr=tcfg.learning_rate,
             params=model.parameters(),
             consistency_coef=consistency_coef,
+            anchor_coef=anchor_coef,
             log_prefix=f"[{run_name}] ",
         )
     else:
@@ -305,6 +316,7 @@ def main():
             lr=tcfg.learning_rate,
             params=model.parameters(),
             consistency_coef=0.0,
+            anchor_coef=0.0,
             log_prefix=f"[{run_name}/ph1] ",
         )
         save_checkpoint(model, None, tcfg.max_steps, tcfg.out_dir, f"{run_name}_phase1")
@@ -330,6 +342,7 @@ def main():
             lr=remoe_lr,
             params=model.gate_parameters(),
             consistency_coef=tcfg.consistency_coef,
+            anchor_coef=0.0,
             log_prefix=f"[{run_name}/ph2] ",
             step_offset=tcfg.max_steps,
         )
@@ -343,6 +356,7 @@ def main():
         "model": args.model,
         "n_params": n_params,
         "lam": args.lam,
+        "anchor_coef": args.anchor_coef,
         "hard_window": args.hard_window,
         "seed": args.seed,
         **final_eval,

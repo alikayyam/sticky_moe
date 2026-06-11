@@ -324,6 +324,8 @@ def compare_table(args):
             return f"Soft (λ={d.get('lam', 0)})"
         if v == "hard":
             return f"Hard (W={d.get('hard_window', 0)})"
+        if v == "soft_hard":
+            return f"Soft-Hard (λ={d.get('lam', 0)}, α={d.get('anchor_coef', 0)}, W={d.get('hard_window', 0)})"
         if v == "remoe":
             return f"ReMoE (λ={d.get('lam', 0)})"
         if v == "oracle":
@@ -331,7 +333,7 @@ def compare_table(args):
         return "Baseline"
 
     # Select rows to display
-    display_order = ["baseline", "soft", "hard", "remoe", "oracle"]
+    display_order = ["baseline", "soft", "hard", "soft_hard", "remoe", "oracle"]
     selected = []
     expand = getattr(args, "expand", False)
 
@@ -339,10 +341,12 @@ def compare_table(args):
         if variant not in all_results:
             continue
         rows = all_results[variant]
-        if expand and variant in ("soft", "hard"):
+        if expand and variant in ("soft", "hard", "soft_hard"):
             # Sort soft by λ, hard by W
             if variant == "soft":
                 rows = sorted(rows, key=lambda r: r.get("lam", 0))
+            elif variant == "soft_hard":
+                rows = sorted(rows, key=lambda r: (r.get("hard_window", 0), r.get("lam", 0), r.get("anchor_coef", 0)))
             else:
                 rows = sorted(rows, key=lambda r: r.get("hard_window", 0))
             for row in rows:
@@ -352,6 +356,8 @@ def compare_table(args):
                 row = best_row(rows, ppl_threshold=0.05)
             elif variant == "hard":
                 row = best_row(rows, ppl_threshold=0.08)
+            elif variant == "soft_hard":
+                row = best_row(rows, ppl_threshold=0.05)
             else:
                 row = rows[0]
             selected.append((fmt_label(row), row))

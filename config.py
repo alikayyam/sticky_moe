@@ -24,11 +24,12 @@ class ModelConfig:
 @dataclass
 class TrainingConfig:
     # --- variant ---
-    # "baseline" : load-balance loss only
-    # "soft"     : + soft L2 consistency loss (lambda * L_consist)
-    # "hard"     : hard window logit bias (no extra loss term)
-    # "remoe"    : train baseline, then fine-tune only gate params with soft loss
-    # "oracle"   : baseline training but model uses oracle router type
+    # "baseline"  : load-balance loss only
+    # "soft"      : + soft L2 consistency loss (lambda * L_consist)
+    # "hard"      : hard window logit bias (no extra loss term)
+    # "soft_hard" : soft chain loss + anchor window loss (alpha * L_hard)
+    # "remoe"     : train baseline, then fine-tune only gate params with soft loss
+    # "oracle"    : baseline training but model uses oracle router type
     variant: str = "baseline"
 
     # --- data ---
@@ -44,10 +45,11 @@ class TrainingConfig:
     betas: tuple = (0.9, 0.95)
 
     # --- loss coefficients ---
-    load_balance_coef: float = 0.01   # alpha  (load-balance auxiliary loss)
-    consistency_coef: float = 0.1     # lambda (soft consistency loss)
+    load_balance_coef: float = 0.01   # mu     (load-balance auxiliary loss)
+    consistency_coef: float = 0.1     # lambda (soft chain consistency loss)
     hard_window: int = 4              # W      (hard window size in tokens)
-    hard_bias: float = 10.0           # logit bonus for recently used experts
+    hard_bias: float = 10.0           # logit bonus for recently used experts (hard variant)
+    anchor_coef: float = 0.1          # alpha  (anchor consistency loss, soft_hard variant)
 
     # --- ReMoE fine-tune phase ---
     # Applied after main training; fine-tunes only gate (router) params

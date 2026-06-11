@@ -1,0 +1,155 @@
+Using device: cuda
+Loading data...
+Model: medium  |  Parameters: 22,377,216
+
+--- ReMoE Phase 1: baseline training (5000 steps) ---
+[remoe_medium/ph1] step     49 | loss 10.6455 | ppl 42001.99 | lr 2.94e-05 | 6.6s
+[remoe_medium/ph1] step     99 | loss 9.9641 | ppl 21249.97 | lr 5.94e-05 | 6.3s
+[remoe_medium/ph1] step    149 | loss 9.1353 | ppl 9277.20 | lr 8.94e-05 | 6.4s
+[remoe_medium/ph1] step    199 | loss 8.2166 | ppl 3701.88 | lr 1.19e-04 | 6.3s
+[remoe_medium/ph1] step    249 | loss 7.4519 | ppl 1723.21 | lr 1.49e-04 | 6.3s
+[remoe_medium/ph1] step    299 | loss 7.1412 | ppl 1262.89 | lr 1.79e-04 | 6.4s
+[remoe_medium/ph1] step    349 | loss 6.9369 | ppl 1029.55 | lr 2.09e-04 | 6.4s
+[remoe_medium/ph1] step    399 | loss 6.7708 | ppl 872.05 | lr 2.39e-04 | 6.3s
+[remoe_medium/ph1] step    449 | loss 6.6244 | ppl 753.28 | lr 2.69e-04 | 6.4s
+[remoe_medium/ph1] step    499 | loss 6.5425 | ppl 694.03 | lr 2.99e-04 | 6.4s
+[remoe_medium/ph1] [EVAL] step    499 | ppl 686.367 | switch_rate 0.7287 | cache_hit 0.5069
+[remoe_medium/ph1] step    549 | loss 6.4620 | ppl 640.34 | lr 3.00e-04 | 8.8s
+[remoe_medium/ph1] step    599 | loss 6.3330 | ppl 562.84 | lr 3.00e-04 | 6.5s
+[remoe_medium/ph1] step    649 | loss 6.2513 | ppl 518.70 | lr 2.99e-04 | 6.6s
+[remoe_medium/ph1] step    699 | loss 6.2031 | ppl 494.29 | lr 2.99e-04 | 6.6s
+[remoe_medium/ph1] step    749 | loss 6.1568 | ppl 471.92 | lr 2.98e-04 | 6.7s
+[remoe_medium/ph1] step    799 | loss 6.1476 | ppl 467.60 | lr 2.97e-04 | 6.7s
+[remoe_medium/ph1] step    849 | loss 6.0662 | ppl 431.04 | lr 2.96e-04 | 6.6s
+[remoe_medium/ph1] step    899 | loss 6.0662 | ppl 431.02 | lr 2.95e-04 | 6.5s
+[remoe_medium/ph1] step    949 | loss 5.9682 | ppl 390.82 | lr 2.93e-04 | 6.7s
+[remoe_medium/ph1] step    999 | loss 5.9455 | ppl 382.05 | lr 2.92e-04 | 6.7s
+[remoe_medium/ph1] [EVAL] step    999 | ppl 434.902 | switch_rate 0.7359 | cache_hit 0.5008
+[remoe_medium/ph1] step   1049 | loss 5.9248 | ppl 374.21 | lr 2.90e-04 | 9.1s
+[remoe_medium/ph1] step   1099 | loss 5.8931 | ppl 362.53 | lr 2.88e-04 | 6.7s
+[remoe_medium/ph1] step   1149 | loss 5.8238 | ppl 338.24 | lr 2.86e-04 | 6.8s
+[remoe_medium/ph1] step   1199 | loss 5.7432 | ppl 312.07 | lr 2.84e-04 | 6.6s
+[remoe_medium/ph1] step   1249 | loss 5.6637 | ppl 288.22 | lr 2.82e-04 | 6.7s
+[remoe_medium/ph1] step   1299 | loss 5.6694 | ppl 289.85 | lr 2.80e-04 | 6.6s
+[remoe_medium/ph1] step   1349 | loss 5.6325 | ppl 279.36 | lr 2.77e-04 | 6.7s
+[remoe_medium/ph1] step   1399 | loss 5.6293 | ppl 278.47 | lr 2.74e-04 | 6.8s
+[remoe_medium/ph1] step   1449 | loss 5.6104 | ppl 273.25 | lr 2.71e-04 | 6.7s
+[remoe_medium/ph1] step   1499 | loss 5.5813 | ppl 265.42 | lr 2.68e-04 | 6.6s
+[remoe_medium/ph1] [EVAL] step   1499 | ppl 343.224 | switch_rate 0.7315 | cache_hit 0.5080
+[remoe_medium/ph1] step   1549 | loss 5.5785 | ppl 264.66 | lr 2.65e-04 | 9.2s
+[remoe_medium/ph1] step   1599 | loss 5.5457 | ppl 256.15 | lr 2.62e-04 | 6.6s
+[remoe_medium/ph1] step   1649 | loss 5.5227 | ppl 250.31 | lr 2.59e-04 | 6.6s
+[remoe_medium/ph1] step   1699 | loss 5.5007 | ppl 244.87 | lr 2.55e-04 | 6.5s
+[remoe_medium/ph1] step   1749 | loss 5.3879 | ppl 218.75 | lr 2.52e-04 | 6.8s
+[remoe_medium/ph1] step   1799 | loss 5.3328 | ppl 207.01 | lr 2.48e-04 | 6.7s
+[remoe_medium/ph1] step   1849 | loss 5.3202 | ppl 204.42 | lr 2.44e-04 | 6.8s
+[remoe_medium/ph1] step   1899 | loss 5.3318 | ppl 206.82 | lr 2.41e-04 | 6.8s
+[remoe_medium/ph1] step   1949 | loss 5.3391 | ppl 208.32 | lr 2.37e-04 | 6.7s
+[remoe_medium/ph1] step   1999 | loss 5.3158 | ppl 203.53 | lr 2.33e-04 | 6.6s
+[remoe_medium/ph1] [EVAL] step   1999 | ppl 293.604 | switch_rate 0.7299 | cache_hit 0.5099
+[remoe_medium/ph1] step   2049 | loss 5.3067 | ppl 201.68 | lr 2.28e-04 | 9.0s
+[remoe_medium/ph1] step   2099 | loss 5.2981 | ppl 199.96 | lr 2.24e-04 | 6.7s
+[remoe_medium/ph1] step   2149 | loss 5.2955 | ppl 199.43 | lr 2.20e-04 | 6.7s
+[remoe_medium/ph1] step   2199 | loss 5.2226 | ppl 185.41 | lr 2.16e-04 | 6.7s
+[remoe_medium/ph1] step   2249 | loss 5.2448 | ppl 189.59 | lr 2.11e-04 | 6.6s
+[remoe_medium/ph1] step   2299 | loss 5.2091 | ppl 182.93 | lr 2.07e-04 | 6.7s
+[remoe_medium/ph1] step   2349 | loss 5.0864 | ppl 161.81 | lr 2.02e-04 | 6.6s
+[remoe_medium/ph1] step   2399 | loss 5.0741 | ppl 159.83 | lr 1.98e-04 | 6.8s
+[remoe_medium/ph1] step   2449 | loss 5.0694 | ppl 159.07 | lr 1.93e-04 | 6.7s
+[remoe_medium/ph1] step   2499 | loss 5.0654 | ppl 158.44 | lr 1.89e-04 | 6.6s
+[remoe_medium/ph1] [EVAL] step   2499 | ppl 262.497 | switch_rate 0.7215 | cache_hit 0.5195
+[remoe_medium/ph1] step   2549 | loss 5.0836 | ppl 161.35 | lr 1.84e-04 | 9.0s
+[remoe_medium/ph1] step   2599 | loss 5.0698 | ppl 159.14 | lr 1.79e-04 | 6.8s
+[remoe_medium/ph1] step   2649 | loss 5.0883 | ppl 162.12 | lr 1.75e-04 | 6.7s
+[remoe_medium/ph1] step   2699 | loss 5.0480 | ppl 155.70 | lr 1.70e-04 | 6.8s
+[remoe_medium/ph1] step   2749 | loss 5.0638 | ppl 158.20 | lr 1.65e-04 | 6.8s
+[remoe_medium/ph1] step   2799 | loss 5.0384 | ppl 154.22 | lr 1.60e-04 | 6.8s
+[remoe_medium/ph1] step   2849 | loss 5.0545 | ppl 156.73 | lr 1.56e-04 | 6.7s
+[remoe_medium/ph1] step   2899 | loss 4.9053 | ppl 135.01 | lr 1.51e-04 | 6.7s
+[remoe_medium/ph1] step   2949 | loss 4.9108 | ppl 135.75 | lr 1.46e-04 | 6.5s
+[remoe_medium/ph1] step   2999 | loss 4.8843 | ppl 132.20 | lr 1.42e-04 | 6.9s
+[remoe_medium/ph1] [EVAL] step   2999 | ppl 245.795 | switch_rate 0.7204 | cache_hit 0.5218
+[remoe_medium/ph1] step   3049 | loss 4.8748 | ppl 130.94 | lr 1.37e-04 | 9.1s
+[remoe_medium/ph1] step   3099 | loss 4.9212 | ppl 137.17 | lr 1.32e-04 | 6.8s
+[remoe_medium/ph1] step   3149 | loss 4.8783 | ppl 131.41 | lr 1.28e-04 | 6.6s
+[remoe_medium/ph1] step   3199 | loss 4.9069 | ppl 135.22 | lr 1.23e-04 | 6.6s
+[remoe_medium/ph1] step   3249 | loss 4.8959 | ppl 133.74 | lr 1.19e-04 | 6.8s
+[remoe_medium/ph1] step   3299 | loss 4.8490 | ppl 127.61 | lr 1.15e-04 | 6.7s
+[remoe_medium/ph1] step   3349 | loss 4.8690 | ppl 130.19 | lr 1.10e-04 | 6.6s
+[remoe_medium/ph1] step   3399 | loss 4.8848 | ppl 132.26 | lr 1.06e-04 | 6.8s
+[remoe_medium/ph1] step   3449 | loss 4.8389 | ppl 126.33 | lr 1.02e-04 | 6.8s
+[remoe_medium/ph1] step   3499 | loss 4.7514 | ppl 115.75 | lr 9.76e-05 | 6.7s
+[remoe_medium/ph1] [EVAL] step   3499 | ppl 237.169 | switch_rate 0.7205 | cache_hit 0.5223
+[remoe_medium/ph1] step   3549 | loss 4.7275 | ppl 113.01 | lr 9.35e-05 | 9.1s
+[remoe_medium/ph1] step   3599 | loss 4.7514 | ppl 115.75 | lr 8.96e-05 | 6.6s
+[remoe_medium/ph1] step   3649 | loss 4.7500 | ppl 115.58 | lr 8.57e-05 | 6.8s
+[remoe_medium/ph1] step   3699 | loss 4.7411 | ppl 114.56 | lr 8.20e-05 | 6.7s
+[remoe_medium/ph1] step   3749 | loss 4.7414 | ppl 114.60 | lr 7.83e-05 | 6.6s
+[remoe_medium/ph1] step   3799 | loss 4.7710 | ppl 118.03 | lr 7.47e-05 | 6.7s
+[remoe_medium/ph1] step   3849 | loss 4.7133 | ppl 111.42 | lr 7.13e-05 | 6.8s
+[remoe_medium/ph1] step   3899 | loss 4.7523 | ppl 115.85 | lr 6.80e-05 | 6.7s
+[remoe_medium/ph1] step   3949 | loss 4.7449 | ppl 114.99 | lr 6.47e-05 | 6.8s
+[remoe_medium/ph1] step   3999 | loss 4.7410 | ppl 114.55 | lr 6.16e-05 | 6.8s
+[remoe_medium/ph1] [EVAL] step   3999 | ppl 228.867 | switch_rate 0.7186 | cache_hit 0.5270
+[remoe_medium/ph1] step   4049 | loss 4.6488 | ppl 104.46 | lr 5.87e-05 | 9.1s
+[remoe_medium/ph1] step   4099 | loss 4.6365 | ppl 103.18 | lr 5.58e-05 | 6.8s
+[remoe_medium/ph1] step   4149 | loss 4.6024 | ppl 99.72 | lr 5.31e-05 | 6.7s
+[remoe_medium/ph1] step   4199 | loss 4.6736 | ppl 107.08 | lr 5.06e-05 | 6.8s
+[remoe_medium/ph1] step   4249 | loss 4.6590 | ppl 105.53 | lr 4.81e-05 | 6.7s
+[remoe_medium/ph1] step   4299 | loss 4.6613 | ppl 105.77 | lr 4.58e-05 | 6.7s
+[remoe_medium/ph1] step   4349 | loss 4.6413 | ppl 103.68 | lr 4.37e-05 | 6.6s
+[remoe_medium/ph1] step   4399 | loss 4.6649 | ppl 106.16 | lr 4.17e-05 | 6.7s
+[remoe_medium/ph1] step   4449 | loss 4.6453 | ppl 104.09 | lr 3.99e-05 | 6.8s
+[remoe_medium/ph1] step   4499 | loss 4.6299 | ppl 102.50 | lr 3.82e-05 | 6.8s
+[remoe_medium/ph1] [EVAL] step   4499 | ppl 227.542 | switch_rate 0.7175 | cache_hit 0.5271
+[remoe_medium/ph1] step   4549 | loss 4.6360 | ppl 103.13 | lr 3.66e-05 | 9.1s
+[remoe_medium/ph1] step   4599 | loss 4.6140 | ppl 100.89 | lr 3.53e-05 | 6.7s
+[remoe_medium/ph1] step   4649 | loss 4.5683 | ppl 96.38 | lr 3.40e-05 | 6.7s
+[remoe_medium/ph1] step   4699 | loss 4.5853 | ppl 98.04 | lr 3.30e-05 | 6.8s
+[remoe_medium/ph1] step   4749 | loss 4.6060 | ppl 100.08 | lr 3.21e-05 | 6.7s
+[remoe_medium/ph1] step   4799 | loss 4.5580 | ppl 95.39 | lr 3.13e-05 | 6.8s
+[remoe_medium/ph1] step   4849 | loss 4.5919 | ppl 98.68 | lr 3.07e-05 | 6.8s
+[remoe_medium/ph1] step   4899 | loss 4.6069 | ppl 100.18 | lr 3.03e-05 | 6.7s
+[remoe_medium/ph1] step   4949 | loss 4.5700 | ppl 96.54 | lr 3.01e-05 | 6.7s
+[remoe_medium/ph1] step   4999 | loss 4.5691 | ppl 96.46 | lr 3.00e-05 | 6.7s
+[remoe_medium/ph1] [EVAL] step   4999 | ppl 227.921 | switch_rate 0.7190 | cache_hit 0.5243
+
+--- ReMoE Phase 2: gate fine-tune (500 steps, lr=0.0001) ---
+[remoe_medium/ph2] step   5049 | loss 4.5297 | ppl 92.73 | lr 9.80e-06 | 5.2s
+[remoe_medium/ph2] step   5099 | loss 4.5549 | ppl 95.09 | lr 1.98e-05 | 5.2s
+[remoe_medium/ph2] step   5149 | loss 4.5692 | ppl 96.46 | lr 2.98e-05 | 5.2s
+[remoe_medium/ph2] step   5199 | loss 4.5597 | ppl 95.55 | lr 3.98e-05 | 5.3s
+[remoe_medium/ph2] step   5249 | loss 4.5145 | ppl 91.33 | lr 4.98e-05 | 5.1s
+[remoe_medium/ph2] step   5299 | loss 4.5604 | ppl 95.63 | lr 5.98e-05 | 5.4s
+[remoe_medium/ph2] step   5349 | loss 4.5303 | ppl 92.79 | lr 6.98e-05 | 5.3s
+[remoe_medium/ph2] step   5399 | loss 4.5112 | ppl 91.03 | lr 7.98e-05 | 5.2s
+[remoe_medium/ph2] step   5449 | loss 4.5467 | ppl 94.32 | lr 8.98e-05 | 5.4s
+[remoe_medium/ph2] step   5499 | loss 4.5733 | ppl 96.87 | lr 9.98e-05 | 5.2s
+[remoe_medium/ph2] [EVAL] step   5499 | ppl 228.314 | switch_rate 0.7133 | cache_hit 0.5288
+
+Results saved to out/remoe_medium_results.json
+{
+  "run_name": "remoe_medium",
+  "variant": "remoe",
+  "model": "medium",
+  "n_params": 22377216,
+  "lam": 0.1,
+  "anchor_coef": 0.1,
+  "hard_window": 4,
+  "seed": 42,
+  "loss": 5.430723581314087,
+  "perplexity": 228.31438969526488,
+  "switch_rate": 0.7132671568627451,
+  "utilisation_entropy": 1.968335211277008,
+  "lru_cache_hit_rate": 0.52876220703125,
+  "per_layer_switch_rate": {
+    "0": 0.7323823571205139,
+    "1": 0.7524019479751587,
+    "2": 0.7292255163192749,
+    "3": 0.6390588283538818
+  }
+}
+
+real	12m32.239s
+user	12m28.163s
+sys	0m1.408s

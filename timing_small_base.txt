@@ -1,0 +1,141 @@
+tee timing_small_base.txt
+Using device: cuda
+Loading data...
+Model: small  |  Parameters: 8,829,312
+[baseline_small] step     49 | loss 10.7788 | ppl 47991.76 | lr 2.94e-05 | 4.5s
+[baseline_small] step     99 | loss 10.4377 | ppl 34122.80 | lr 5.94e-05 | 4.2s
+[baseline_small] step    149 | loss 9.9861 | ppl 21721.33 | lr 8.94e-05 | 4.2s
+[baseline_small] step    199 | loss 9.4000 | ppl 12088.73 | lr 1.19e-04 | 4.1s
+[baseline_small] step    249 | loss 8.7317 | ppl 6196.55 | lr 1.49e-04 | 4.1s
+[baseline_small] step    299 | loss 8.0858 | ppl 3248.11 | lr 1.79e-04 | 4.1s
+[baseline_small] step    349 | loss 7.5821 | ppl 1962.75 | lr 2.09e-04 | 4.2s
+[baseline_small] step    399 | loss 7.2973 | ppl 1476.24 | lr 2.39e-04 | 4.2s
+[baseline_small] step    449 | loss 7.1405 | ppl 1262.01 | lr 2.69e-04 | 4.2s
+[baseline_small] step    499 | loss 6.9522 | ppl 1045.49 | lr 2.99e-04 | 4.2s
+[baseline_small] [EVAL] step    499 | ppl 964.899 | switch_rate 0.7288 | cache_hit 0.5181
+[baseline_small] step    549 | loss 6.8052 | ppl 902.55 | lr 3.00e-04 | 6.0s
+[baseline_small] step    599 | loss 6.6796 | ppl 796.04 | lr 3.00e-04 | 4.4s
+[baseline_small] step    649 | loss 6.5533 | ppl 701.58 | lr 2.99e-04 | 4.3s
+[baseline_small] step    699 | loss 6.5331 | ppl 687.55 | lr 2.99e-04 | 4.3s
+[baseline_small] step    749 | loss 6.4724 | ppl 647.01 | lr 2.98e-04 | 4.2s
+[baseline_small] step    799 | loss 6.4221 | ppl 615.29 | lr 2.97e-04 | 4.2s
+[baseline_small] step    849 | loss 6.3742 | ppl 586.52 | lr 2.96e-04 | 4.3s
+[baseline_small] step    899 | loss 6.3409 | ppl 567.31 | lr 2.95e-04 | 4.3s
+[baseline_small] step    949 | loss 6.3133 | ppl 551.84 | lr 2.93e-04 | 4.3s
+[baseline_small] step    999 | loss 6.2871 | ppl 537.62 | lr 2.92e-04 | 4.2s
+[baseline_small] [EVAL] step    999 | ppl 563.448 | switch_rate 0.7287 | cache_hit 0.5088
+[baseline_small] step   1049 | loss 6.2576 | ppl 521.95 | lr 2.90e-04 | 5.9s
+[baseline_small] step   1099 | loss 6.2347 | ppl 510.13 | lr 2.88e-04 | 4.2s
+[baseline_small] step   1149 | loss 6.1957 | ppl 490.64 | lr 2.86e-04 | 4.3s
+[baseline_small] step   1199 | loss 6.1078 | ppl 449.36 | lr 2.84e-04 | 4.4s
+[baseline_small] step   1249 | loss 6.0581 | ppl 427.58 | lr 2.82e-04 | 4.3s
+[baseline_small] step   1299 | loss 6.0436 | ppl 421.42 | lr 2.80e-04 | 4.3s
+[baseline_small] step   1349 | loss 6.0332 | ppl 417.03 | lr 2.77e-04 | 4.3s
+[baseline_small] step   1399 | loss 6.0018 | ppl 404.16 | lr 2.74e-04 | 4.3s
+[baseline_small] step   1449 | loss 5.9821 | ppl 396.27 | lr 2.71e-04 | 4.3s
+[baseline_small] step   1499 | loss 5.9629 | ppl 388.75 | lr 2.68e-04 | 4.3s
+[baseline_small] [EVAL] step   1499 | ppl 456.811 | switch_rate 0.7215 | cache_hit 0.5192
+[baseline_small] step   1549 | loss 5.9797 | ppl 395.32 | lr 2.65e-04 | 6.0s
+[baseline_small] step   1599 | loss 5.9573 | ppl 386.57 | lr 2.62e-04 | 4.3s
+[baseline_small] step   1649 | loss 5.9547 | ppl 385.57 | lr 2.59e-04 | 4.3s
+[baseline_small] step   1699 | loss 5.9236 | ppl 373.76 | lr 2.55e-04 | 4.2s
+[baseline_small] step   1749 | loss 5.8401 | ppl 343.80 | lr 2.52e-04 | 4.2s
+[baseline_small] step   1799 | loss 5.8066 | ppl 332.50 | lr 2.48e-04 | 4.3s
+[baseline_small] step   1849 | loss 5.8240 | ppl 338.33 | lr 2.44e-04 | 4.2s
+[baseline_small] step   1899 | loss 5.7818 | ppl 324.35 | lr 2.41e-04 | 4.3s
+[baseline_small] step   1949 | loss 5.7863 | ppl 325.80 | lr 2.37e-04 | 4.3s
+[baseline_small] step   1999 | loss 5.7595 | ppl 317.19 | lr 2.33e-04 | 4.3s
+[baseline_small] [EVAL] step   1999 | ppl 395.573 | switch_rate 0.7232 | cache_hit 0.5185
+[baseline_small] step   2049 | loss 5.7708 | ppl 320.79 | lr 2.28e-04 | 5.9s
+[baseline_small] step   2099 | loss 5.7488 | ppl 313.82 | lr 2.24e-04 | 4.4s
+[baseline_small] step   2149 | loss 5.7090 | ppl 301.58 | lr 2.20e-04 | 4.3s
+[baseline_small] step   2199 | loss 5.7343 | ppl 309.29 | lr 2.16e-04 | 4.2s
+[baseline_small] step   2249 | loss 5.7063 | ppl 300.74 | lr 2.11e-04 | 4.3s
+[baseline_small] step   2299 | loss 5.6695 | ppl 289.88 | lr 2.07e-04 | 4.3s
+[baseline_small] step   2349 | loss 5.6106 | ppl 273.32 | lr 2.02e-04 | 4.3s
+[baseline_small] step   2399 | loss 5.6050 | ppl 271.78 | lr 1.98e-04 | 4.3s
+[baseline_small] step   2449 | loss 5.6085 | ppl 272.73 | lr 1.93e-04 | 4.3s
+[baseline_small] step   2499 | loss 5.5986 | ppl 270.05 | lr 1.89e-04 | 4.3s
+[baseline_small] [EVAL] step   2499 | ppl 357.948 | switch_rate 0.7167 | cache_hit 0.5247
+[baseline_small] step   2549 | loss 5.6118 | ppl 273.64 | lr 1.84e-04 | 5.9s
+[baseline_small] step   2599 | loss 5.5867 | ppl 266.85 | lr 1.79e-04 | 4.3s
+[baseline_small] step   2649 | loss 5.5746 | ppl 263.63 | lr 1.75e-04 | 4.3s
+[baseline_small] step   2699 | loss 5.5756 | ppl 263.92 | lr 1.70e-04 | 4.3s
+[baseline_small] step   2749 | loss 5.5538 | ppl 258.23 | lr 1.65e-04 | 4.2s
+[baseline_small] step   2799 | loss 5.5707 | ppl 262.63 | lr 1.60e-04 | 4.2s
+[baseline_small] step   2849 | loss 5.5435 | ppl 255.57 | lr 1.56e-04 | 4.2s
+[baseline_small] step   2899 | loss 5.4927 | ppl 242.92 | lr 1.51e-04 | 4.2s
+[baseline_small] step   2949 | loss 5.4741 | ppl 238.44 | lr 1.46e-04 | 4.4s
+[baseline_small] step   2999 | loss 5.4611 | ppl 235.36 | lr 1.42e-04 | 4.3s
+[baseline_small] [EVAL] step   2999 | ppl 333.072 | switch_rate 0.7162 | cache_hit 0.5268
+[baseline_small] step   3049 | loss 5.4513 | ppl 233.05 | lr 1.37e-04 | 5.9s
+[baseline_small] step   3099 | loss 5.4771 | ppl 239.14 | lr 1.32e-04 | 4.2s
+[baseline_small] step   3149 | loss 5.4425 | ppl 231.01 | lr 1.28e-04 | 4.2s
+[baseline_small] step   3199 | loss 5.4362 | ppl 229.57 | lr 1.23e-04 | 4.2s
+[baseline_small] step   3249 | loss 5.4392 | ppl 230.26 | lr 1.19e-04 | 4.2s
+[baseline_small] step   3299 | loss 5.4542 | ppl 233.73 | lr 1.15e-04 | 4.3s
+[baseline_small] step   3349 | loss 5.4298 | ppl 228.11 | lr 1.10e-04 | 4.2s
+[baseline_small] step   3399 | loss 5.4565 | ppl 234.29 | lr 1.06e-04 | 4.2s
+[baseline_small] step   3449 | loss 5.4126 | ppl 224.21 | lr 1.02e-04 | 4.3s
+[baseline_small] step   3499 | loss 5.3832 | ppl 217.71 | lr 9.76e-05 | 4.3s
+[baseline_small] [EVAL] step   3499 | ppl 319.512 | switch_rate 0.7147 | cache_hit 0.5272
+[baseline_small] step   3549 | loss 5.3719 | ppl 215.27 | lr 9.35e-05 | 6.0s
+[baseline_small] step   3599 | loss 5.3641 | ppl 213.60 | lr 8.96e-05 | 4.4s
+[baseline_small] step   3649 | loss 5.3675 | ppl 214.32 | lr 8.57e-05 | 4.3s
+[baseline_small] step   3699 | loss 5.3458 | ppl 209.73 | lr 8.20e-05 | 4.2s
+[baseline_small] step   3749 | loss 5.3572 | ppl 212.12 | lr 7.83e-05 | 4.3s
+[baseline_small] step   3799 | loss 5.3776 | ppl 216.50 | lr 7.47e-05 | 4.2s
+[baseline_small] step   3849 | loss 5.3526 | ppl 211.16 | lr 7.13e-05 | 4.3s
+[baseline_small] step   3899 | loss 5.3491 | ppl 210.43 | lr 6.80e-05 | 4.2s
+[baseline_small] step   3949 | loss 5.3513 | ppl 210.89 | lr 6.47e-05 | 4.3s
+[baseline_small] step   3999 | loss 5.3371 | ppl 207.91 | lr 6.16e-05 | 4.3s
+[baseline_small] [EVAL] step   3999 | ppl 308.879 | switch_rate 0.7136 | cache_hit 0.5280
+[baseline_small] step   4049 | loss 5.3040 | ppl 201.14 | lr 5.87e-05 | 5.9s
+[baseline_small] step   4099 | loss 5.2927 | ppl 198.89 | lr 5.58e-05 | 4.2s
+[baseline_small] step   4149 | loss 5.3124 | ppl 202.83 | lr 5.31e-05 | 4.3s
+[baseline_small] step   4199 | loss 5.3205 | ppl 204.48 | lr 5.06e-05 | 4.2s
+[baseline_small] step   4249 | loss 5.2889 | ppl 198.12 | lr 4.81e-05 | 4.3s
+[baseline_small] step   4299 | loss 5.2910 | ppl 198.54 | lr 4.58e-05 | 4.2s
+[baseline_small] step   4349 | loss 5.3298 | ppl 206.39 | lr 4.37e-05 | 4.3s
+[baseline_small] step   4399 | loss 5.3081 | ppl 201.96 | lr 4.17e-05 | 4.3s
+[baseline_small] step   4449 | loss 5.2817 | ppl 196.70 | lr 3.99e-05 | 4.2s
+[baseline_small] step   4499 | loss 5.3058 | ppl 201.50 | lr 3.82e-05 | 4.3s
+[baseline_small] [EVAL] step   4499 | ppl 304.315 | switch_rate 0.7145 | cache_hit 0.5268
+[baseline_small] step   4549 | loss 5.2736 | ppl 195.12 | lr 3.66e-05 | 5.9s
+[baseline_small] step   4599 | loss 5.2593 | ppl 192.34 | lr 3.53e-05 | 4.3s
+[baseline_small] step   4649 | loss 5.2513 | ppl 190.81 | lr 3.40e-05 | 4.3s
+[baseline_small] step   4699 | loss 5.2375 | ppl 188.20 | lr 3.30e-05 | 4.3s
+[baseline_small] step   4749 | loss 5.2619 | ppl 192.85 | lr 3.21e-05 | 4.3s
+[baseline_small] step   4799 | loss 5.2488 | ppl 190.33 | lr 3.13e-05 | 4.3s
+[baseline_small] step   4849 | loss 5.2825 | ppl 196.87 | lr 3.07e-05 | 4.3s
+[baseline_small] step   4899 | loss 5.2677 | ppl 193.97 | lr 3.03e-05 | 4.3s
+[baseline_small] step   4949 | loss 5.2789 | ppl 196.16 | lr 3.01e-05 | 4.2s
+[baseline_small] step   4999 | loss 5.2724 | ppl 194.88 | lr 3.00e-05 | 4.2s
+[baseline_small] [EVAL] step   4999 | ppl 301.603 | switch_rate 0.7130 | cache_hit 0.5290
+
+Results saved to out/baseline_small_results.json
+{
+  "run_name": "baseline_small",
+  "variant": "baseline",
+  "model": "small",
+  "n_params": 8829312,
+  "lam": 0.1,
+  "anchor_coef": 0.1,
+  "hard_window": 4,
+  "seed": 42,
+  "loss": 5.7091121482849125,
+  "perplexity": 301.6031704814395,
+  "switch_rate": 0.7129950980392157,
+  "utilisation_entropy": 1.9663434028625488,
+  "lru_cache_hit_rate": 0.529024658203125,
+  "per_layer_switch_rate": {
+    "0": 0.7190343141555786,
+    "1": 0.7261519432067871,
+    "2": 0.7163186073303223,
+    "3": 0.6904754638671875
+  }
+}
+
+real    7m29.215s
+user    7m26.170s
+sys     0m1.455s

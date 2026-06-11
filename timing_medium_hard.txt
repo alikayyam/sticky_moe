@@ -1,0 +1,140 @@
+Using device: cuda
+Loading data...
+Model: medium  |  Parameters: 22,377,216
+[hard_medium_w4] step     49 | loss 10.6472 | ppl 42073.85 | lr 2.94e-05 | 6.7s
+[hard_medium_w4] step     99 | loss 9.9765 | ppl 21515.65 | lr 5.94e-05 | 6.3s
+[hard_medium_w4] step    149 | loss 9.1441 | ppl 9359.20 | lr 8.94e-05 | 6.3s
+[hard_medium_w4] step    199 | loss 8.2188 | ppl 3709.98 | lr 1.19e-04 | 6.3s
+[hard_medium_w4] step    249 | loss 7.4552 | ppl 1728.75 | lr 1.49e-04 | 6.3s
+[hard_medium_w4] step    299 | loss 7.1457 | ppl 1268.64 | lr 1.79e-04 | 6.3s
+[hard_medium_w4] step    349 | loss 6.9400 | ppl 1032.80 | lr 2.09e-04 | 6.3s
+[hard_medium_w4] step    399 | loss 6.7747 | ppl 875.42 | lr 2.39e-04 | 6.3s
+[hard_medium_w4] step    449 | loss 6.6305 | ppl 757.88 | lr 2.69e-04 | 6.3s
+[hard_medium_w4] step    499 | loss 6.5506 | ppl 699.64 | lr 2.99e-04 | 6.3s
+[hard_medium_w4] [EVAL] step    499 | ppl 689.077 | switch_rate 0.6863 | cache_hit 0.5928
+[hard_medium_w4] step    549 | loss 6.4726 | ppl 647.16 | lr 3.00e-04 | 8.6s
+[hard_medium_w4] step    599 | loss 6.3454 | ppl 569.85 | lr 3.00e-04 | 6.4s
+[hard_medium_w4] step    649 | loss 6.2664 | ppl 526.56 | lr 2.99e-04 | 6.4s
+[hard_medium_w4] step    699 | loss 6.2199 | ppl 502.65 | lr 2.99e-04 | 6.3s
+[hard_medium_w4] step    749 | loss 6.1786 | ppl 482.31 | lr 2.98e-04 | 6.4s
+[hard_medium_w4] step    799 | loss 6.1715 | ppl 478.89 | lr 2.97e-04 | 6.4s
+[hard_medium_w4] step    849 | loss 6.0906 | ppl 441.70 | lr 2.96e-04 | 6.4s
+[hard_medium_w4] step    899 | loss 6.0914 | ppl 442.05 | lr 2.95e-04 | 6.4s
+[hard_medium_w4] step    949 | loss 6.0016 | ppl 404.08 | lr 2.93e-04 | 6.4s
+[hard_medium_w4] step    999 | loss 5.9755 | ppl 393.65 | lr 2.92e-04 | 6.4s
+[hard_medium_w4] [EVAL] step    999 | ppl 446.505 | switch_rate 0.6781 | cache_hit 0.6088
+[hard_medium_w4] step   1049 | loss 5.9575 | ppl 386.64 | lr 2.90e-04 | 8.6s
+[hard_medium_w4] step   1099 | loss 5.9263 | ppl 374.76 | lr 2.88e-04 | 6.4s
+[hard_medium_w4] step   1149 | loss 5.8587 | ppl 350.26 | lr 2.86e-04 | 6.3s
+[hard_medium_w4] step   1199 | loss 5.7754 | ppl 322.28 | lr 2.84e-04 | 6.4s
+[hard_medium_w4] step   1249 | loss 5.6973 | ppl 298.06 | lr 2.82e-04 | 6.4s
+[hard_medium_w4] step   1299 | loss 5.7038 | ppl 300.01 | lr 2.80e-04 | 6.4s
+[hard_medium_w4] step   1349 | loss 5.6674 | ppl 289.29 | lr 2.77e-04 | 6.4s
+[hard_medium_w4] step   1399 | loss 5.6633 | ppl 288.09 | lr 2.74e-04 | 6.4s
+[hard_medium_w4] step   1449 | loss 5.6479 | ppl 283.70 | lr 2.71e-04 | 6.4s
+[hard_medium_w4] step   1499 | loss 5.6179 | ppl 275.31 | lr 2.68e-04 | 6.4s
+[hard_medium_w4] [EVAL] step   1499 | ppl 354.660 | switch_rate 0.6584 | cache_hit 0.6425
+[hard_medium_w4] step   1549 | loss 5.6136 | ppl 274.12 | lr 2.65e-04 | 8.6s
+[hard_medium_w4] step   1599 | loss 5.5837 | ppl 266.05 | lr 2.62e-04 | 6.3s
+[hard_medium_w4] step   1649 | loss 5.5603 | ppl 259.89 | lr 2.59e-04 | 6.3s
+[hard_medium_w4] step   1699 | loss 5.5423 | ppl 255.26 | lr 2.55e-04 | 6.4s
+[hard_medium_w4] step   1749 | loss 5.4292 | ppl 227.97 | lr 2.52e-04 | 6.5s
+[hard_medium_w4] step   1799 | loss 5.3724 | ppl 215.38 | lr 2.48e-04 | 6.4s
+[hard_medium_w4] step   1849 | loss 5.3584 | ppl 212.39 | lr 2.44e-04 | 6.4s
+[hard_medium_w4] step   1899 | loss 5.3693 | ppl 214.71 | lr 2.41e-04 | 6.4s
+[hard_medium_w4] step   1949 | loss 5.3781 | ppl 216.60 | lr 2.37e-04 | 6.3s
+[hard_medium_w4] step   1999 | loss 5.3567 | ppl 212.01 | lr 2.33e-04 | 6.3s
+[hard_medium_w4] [EVAL] step   1999 | ppl 302.895 | switch_rate 0.6487 | cache_hit 0.6541
+[hard_medium_w4] step   2049 | loss 5.3492 | ppl 210.44 | lr 2.28e-04 | 8.5s
+[hard_medium_w4] step   2099 | loss 5.3415 | ppl 208.82 | lr 2.24e-04 | 6.3s
+[hard_medium_w4] step   2149 | loss 5.3380 | ppl 208.09 | lr 2.20e-04 | 6.3s
+[hard_medium_w4] step   2199 | loss 5.2634 | ppl 193.13 | lr 2.16e-04 | 6.4s
+[hard_medium_w4] step   2249 | loss 5.2852 | ppl 197.40 | lr 2.11e-04 | 6.3s
+[hard_medium_w4] step   2299 | loss 5.2492 | ppl 190.41 | lr 2.07e-04 | 6.3s
+[hard_medium_w4] step   2349 | loss 5.1285 | ppl 168.77 | lr 2.02e-04 | 6.4s
+[hard_medium_w4] step   2399 | loss 5.1156 | ppl 166.61 | lr 1.98e-04 | 6.4s
+[hard_medium_w4] step   2449 | loss 5.1099 | ppl 165.66 | lr 1.93e-04 | 6.4s
+[hard_medium_w4] step   2499 | loss 5.1073 | ppl 165.22 | lr 1.89e-04 | 6.3s
+[hard_medium_w4] [EVAL] step   2499 | ppl 275.208 | switch_rate 0.6399 | cache_hit 0.6631
+[hard_medium_w4] step   2549 | loss 5.1270 | ppl 168.50 | lr 1.84e-04 | 8.6s
+[hard_medium_w4] step   2599 | loss 5.1091 | ppl 165.52 | lr 1.79e-04 | 6.3s
+[hard_medium_w4] step   2649 | loss 5.1278 | ppl 168.64 | lr 1.75e-04 | 6.3s
+[hard_medium_w4] step   2699 | loss 5.0879 | ppl 162.05 | lr 1.70e-04 | 6.4s
+[hard_medium_w4] step   2749 | loss 5.1030 | ppl 164.51 | lr 1.65e-04 | 6.3s
+[hard_medium_w4] step   2799 | loss 5.0785 | ppl 160.54 | lr 1.60e-04 | 6.3s
+[hard_medium_w4] step   2849 | loss 5.0955 | ppl 163.28 | lr 1.56e-04 | 6.4s
+[hard_medium_w4] step   2899 | loss 4.9450 | ppl 140.47 | lr 1.51e-04 | 6.4s
+[hard_medium_w4] step   2949 | loss 4.9508 | ppl 141.29 | lr 1.46e-04 | 6.4s
+[hard_medium_w4] step   2999 | loss 4.9237 | ppl 137.51 | lr 1.42e-04 | 6.4s
+[hard_medium_w4] [EVAL] step   2999 | ppl 255.829 | switch_rate 0.6336 | cache_hit 0.6646
+[hard_medium_w4] step   3049 | loss 4.9094 | ppl 135.56 | lr 1.37e-04 | 8.6s
+[hard_medium_w4] step   3099 | loss 4.9621 | ppl 142.90 | lr 1.32e-04 | 6.4s
+[hard_medium_w4] step   3149 | loss 4.9167 | ppl 136.55 | lr 1.28e-04 | 6.3s
+[hard_medium_w4] step   3199 | loss 4.9457 | ppl 140.56 | lr 1.23e-04 | 6.4s
+[hard_medium_w4] step   3249 | loss 4.9325 | ppl 138.73 | lr 1.19e-04 | 6.4s
+[hard_medium_w4] step   3299 | loss 4.8882 | ppl 132.71 | lr 1.15e-04 | 6.4s
+[hard_medium_w4] step   3349 | loss 4.9067 | ppl 135.19 | lr 1.10e-04 | 6.3s
+[hard_medium_w4] step   3399 | loss 4.9265 | ppl 137.90 | lr 1.06e-04 | 6.4s
+[hard_medium_w4] step   3449 | loss 4.8739 | ppl 130.83 | lr 1.02e-04 | 6.4s
+[hard_medium_w4] step   3499 | loss 4.7903 | ppl 120.34 | lr 9.76e-05 | 6.4s
+[hard_medium_w4] [EVAL] step   3499 | ppl 247.475 | switch_rate 0.6345 | cache_hit 0.6657
+[hard_medium_w4] step   3549 | loss 4.7657 | ppl 117.41 | lr 9.35e-05 | 8.7s
+[hard_medium_w4] step   3599 | loss 4.7882 | ppl 120.09 | lr 8.96e-05 | 6.4s
+[hard_medium_w4] step   3649 | loss 4.7904 | ppl 120.34 | lr 8.57e-05 | 6.3s
+[hard_medium_w4] step   3699 | loss 4.7795 | ppl 119.05 | lr 8.20e-05 | 6.3s
+[hard_medium_w4] step   3749 | loss 4.7769 | ppl 118.74 | lr 7.83e-05 | 6.4s
+[hard_medium_w4] step   3799 | loss 4.8089 | ppl 122.60 | lr 7.47e-05 | 6.3s
+[hard_medium_w4] step   3849 | loss 4.7517 | ppl 115.78 | lr 7.13e-05 | 6.3s
+[hard_medium_w4] step   3899 | loss 4.7919 | ppl 120.53 | lr 6.80e-05 | 6.3s
+[hard_medium_w4] step   3949 | loss 4.7824 | ppl 119.39 | lr 6.47e-05 | 6.3s
+[hard_medium_w4] step   3999 | loss 4.7771 | ppl 118.76 | lr 6.16e-05 | 6.3s
+[hard_medium_w4] [EVAL] step   3999 | ppl 237.818 | switch_rate 0.6345 | cache_hit 0.6653
+[hard_medium_w4] step   4049 | loss 4.6854 | ppl 108.36 | lr 5.87e-05 | 8.6s
+[hard_medium_w4] step   4099 | loss 4.6762 | ppl 107.37 | lr 5.58e-05 | 6.3s
+[hard_medium_w4] step   4149 | loss 4.6401 | ppl 103.56 | lr 5.31e-05 | 6.4s
+[hard_medium_w4] step   4199 | loss 4.7104 | ppl 111.09 | lr 5.06e-05 | 6.4s
+[hard_medium_w4] step   4249 | loss 4.6968 | ppl 109.59 | lr 4.81e-05 | 6.3s
+[hard_medium_w4] step   4299 | loss 4.6957 | ppl 109.47 | lr 4.58e-05 | 6.3s
+[hard_medium_w4] step   4349 | loss 4.6804 | ppl 107.82 | lr 4.37e-05 | 6.4s
+[hard_medium_w4] step   4399 | loss 4.7011 | ppl 110.07 | lr 4.17e-05 | 6.4s
+[hard_medium_w4] step   4449 | loss 4.6822 | ppl 108.00 | lr 3.99e-05 | 6.4s
+[hard_medium_w4] step   4499 | loss 4.6660 | ppl 106.28 | lr 3.82e-05 | 6.4s
+[hard_medium_w4] [EVAL] step   4499 | ppl 236.933 | switch_rate 0.6326 | cache_hit 0.6677
+[hard_medium_w4] step   4549 | loss 4.6740 | ppl 107.12 | lr 3.66e-05 | 8.6s
+[hard_medium_w4] step   4599 | loss 4.6504 | ppl 104.62 | lr 3.53e-05 | 6.3s
+[hard_medium_w4] step   4649 | loss 4.6045 | ppl 99.93 | lr 3.40e-05 | 6.3s
+[hard_medium_w4] step   4699 | loss 4.6219 | ppl 101.68 | lr 3.30e-05 | 6.3s
+[hard_medium_w4] step   4749 | loss 4.6401 | ppl 103.56 | lr 3.21e-05 | 6.3s
+[hard_medium_w4] step   4799 | loss 4.5903 | ppl 98.52 | lr 3.13e-05 | 6.3s
+[hard_medium_w4] step   4849 | loss 4.6279 | ppl 102.30 | lr 3.07e-05 | 6.3s
+[hard_medium_w4] step   4899 | loss 4.6452 | ppl 104.08 | lr 3.03e-05 | 6.4s
+[hard_medium_w4] step   4949 | loss 4.6090 | ppl 100.39 | lr 3.01e-05 | 6.3s
+[hard_medium_w4] step   4999 | loss 4.6072 | ppl 100.20 | lr 3.00e-05 | 6.3s
+[hard_medium_w4] [EVAL] step   4999 | ppl 238.490 | switch_rate 0.6325 | cache_hit 0.6677
+
+Results saved to out/hard_medium_w4_results.json
+{
+  "run_name": "hard_medium_w4",
+  "variant": "hard",
+  "model": "medium",
+  "n_params": 22377216,
+  "lam": 0.1,
+  "anchor_coef": 0.1,
+  "hard_window": 4,
+  "seed": 42,
+  "loss": 5.474326105117798,
+  "perplexity": 238.4896957798719,
+  "switch_rate": 0.6324914215686275,
+  "utilisation_entropy": 1.9684374332427979,
+  "lru_cache_hit_rate": 0.667730712890625,
+  "per_layer_switch_rate": {
+    "0": 0.6482892036437988,
+    "1": 0.6907892227172852,
+    "2": 0.6162745356559753,
+    "3": 0.5746127367019653
+  }
+}
+
+real	11m3.278s
+user	11m0.848s
+sys	0m1.276s

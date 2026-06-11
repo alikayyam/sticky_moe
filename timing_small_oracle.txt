@@ -1,0 +1,140 @@
+Using device: cuda
+Loading data...
+Model: small  |  Parameters: 8,829,312
+[oracle_small] step     49 | loss 10.7766 | ppl 47884.88 | lr 2.94e-05 | 4.6s
+[oracle_small] step     99 | loss 10.4423 | ppl 34277.96 | lr 5.94e-05 | 4.2s
+[oracle_small] step    149 | loss 10.0012 | ppl 22053.79 | lr 8.94e-05 | 4.2s
+[oracle_small] step    199 | loss 9.4208 | ppl 12342.94 | lr 1.19e-04 | 4.2s
+[oracle_small] step    249 | loss 8.7499 | ppl 6310.20 | lr 1.49e-04 | 4.2s
+[oracle_small] step    299 | loss 8.1000 | ppl 3294.30 | lr 1.79e-04 | 4.2s
+[oracle_small] step    349 | loss 7.5977 | ppl 1993.68 | lr 2.09e-04 | 4.2s
+[oracle_small] step    399 | loss 7.3170 | ppl 1505.73 | lr 2.39e-04 | 4.3s
+[oracle_small] step    449 | loss 7.1616 | ppl 1289.01 | lr 2.69e-04 | 4.3s
+[oracle_small] step    499 | loss 6.9774 | ppl 1072.15 | lr 2.99e-04 | 4.3s
+[oracle_small] [EVAL] step    499 | ppl 997.341 | switch_rate 0.4940 | cache_hit 0.8692
+[oracle_small] step    549 | loss 6.8392 | ppl 933.74 | lr 3.00e-04 | 6.1s
+[oracle_small] step    599 | loss 6.7199 | ppl 828.72 | lr 3.00e-04 | 4.3s
+[oracle_small] step    649 | loss 6.5970 | ppl 732.93 | lr 2.99e-04 | 4.3s
+[oracle_small] step    699 | loss 6.5780 | ppl 719.09 | lr 2.99e-04 | 4.3s
+[oracle_small] step    749 | loss 6.5190 | ppl 677.92 | lr 2.98e-04 | 4.3s
+[oracle_small] step    799 | loss 6.4719 | ppl 646.73 | lr 2.97e-04 | 4.3s
+[oracle_small] step    849 | loss 6.4259 | ppl 617.63 | lr 2.96e-04 | 4.3s
+[oracle_small] step    899 | loss 6.3977 | ppl 600.48 | lr 2.95e-04 | 4.3s
+[oracle_small] step    949 | loss 6.3739 | ppl 586.33 | lr 2.93e-04 | 4.3s
+[oracle_small] step    999 | loss 6.3515 | ppl 573.33 | lr 2.92e-04 | 4.3s
+[oracle_small] [EVAL] step    999 | ppl 599.881 | switch_rate 0.5216 | cache_hit 0.8360
+[oracle_small] step   1049 | loss 6.3208 | ppl 556.04 | lr 2.90e-04 | 6.0s
+[oracle_small] step   1099 | loss 6.3022 | ppl 545.76 | lr 2.88e-04 | 4.3s
+[oracle_small] step   1149 | loss 6.2654 | ppl 526.05 | lr 2.86e-04 | 4.3s
+[oracle_small] step   1199 | loss 6.1790 | ppl 482.52 | lr 2.84e-04 | 4.3s
+[oracle_small] step   1249 | loss 6.1349 | ppl 461.70 | lr 2.82e-04 | 4.3s
+[oracle_small] step   1299 | loss 6.1187 | ppl 454.26 | lr 2.80e-04 | 4.3s
+[oracle_small] step   1349 | loss 6.1074 | ppl 449.16 | lr 2.77e-04 | 4.2s
+[oracle_small] step   1399 | loss 6.0753 | ppl 435.00 | lr 2.74e-04 | 4.3s
+[oracle_small] step   1449 | loss 6.0564 | ppl 426.85 | lr 2.71e-04 | 4.2s
+[oracle_small] step   1499 | loss 6.0407 | ppl 420.17 | lr 2.68e-04 | 4.4s
+[oracle_small] [EVAL] step   1499 | ppl 491.456 | switch_rate 0.4313 | cache_hit 0.8860
+[oracle_small] step   1549 | loss 6.0574 | ppl 427.25 | lr 2.65e-04 | 6.0s
+[oracle_small] step   1599 | loss 6.0325 | ppl 416.75 | lr 2.62e-04 | 4.3s
+[oracle_small] step   1649 | loss 6.0315 | ppl 416.34 | lr 2.59e-04 | 4.3s
+[oracle_small] step   1699 | loss 6.0015 | ppl 404.05 | lr 2.55e-04 | 4.3s
+[oracle_small] step   1749 | loss 5.9204 | ppl 372.56 | lr 2.52e-04 | 4.3s
+[oracle_small] step   1799 | loss 5.8865 | ppl 360.15 | lr 2.48e-04 | 4.2s
+[oracle_small] step   1849 | loss 5.9035 | ppl 366.33 | lr 2.44e-04 | 4.3s
+[oracle_small] step   1899 | loss 5.8643 | ppl 352.25 | lr 2.41e-04 | 4.3s
+[oracle_small] step   1949 | loss 5.8643 | ppl 352.25 | lr 2.37e-04 | 4.3s
+[oracle_small] step   1999 | loss 5.8409 | ppl 344.09 | lr 2.33e-04 | 4.2s
+[oracle_small] [EVAL] step   1999 | ppl 423.345 | switch_rate 0.4252 | cache_hit 0.8880
+[oracle_small] step   2049 | loss 5.8531 | ppl 348.31 | lr 2.28e-04 | 5.9s
+[oracle_small] step   2099 | loss 5.8327 | ppl 341.27 | lr 2.24e-04 | 4.3s
+[oracle_small] step   2149 | loss 5.7929 | ppl 327.96 | lr 2.20e-04 | 4.3s
+[oracle_small] step   2199 | loss 5.8178 | ppl 336.23 | lr 2.16e-04 | 4.3s
+[oracle_small] step   2249 | loss 5.7907 | ppl 327.23 | lr 2.11e-04 | 4.3s
+[oracle_small] step   2299 | loss 5.7541 | ppl 315.50 | lr 2.07e-04 | 4.2s
+[oracle_small] step   2349 | loss 5.6971 | ppl 297.99 | lr 2.02e-04 | 4.3s
+[oracle_small] step   2399 | loss 5.6886 | ppl 295.48 | lr 1.98e-04 | 4.2s
+[oracle_small] step   2449 | loss 5.6961 | ppl 297.72 | lr 1.93e-04 | 4.3s
+[oracle_small] step   2499 | loss 5.6867 | ppl 294.92 | lr 1.89e-04 | 4.3s
+[oracle_small] [EVAL] step   2499 | ppl 386.678 | switch_rate 0.4181 | cache_hit 0.8800
+[oracle_small] step   2549 | loss 5.6980 | ppl 298.27 | lr 1.84e-04 | 5.9s
+[oracle_small] step   2599 | loss 5.6735 | ppl 291.04 | lr 1.79e-04 | 4.3s
+[oracle_small] step   2649 | loss 5.6608 | ppl 287.38 | lr 1.75e-04 | 4.3s
+[oracle_small] step   2699 | loss 5.6634 | ppl 288.12 | lr 1.70e-04 | 4.2s
+[oracle_small] step   2749 | loss 5.6441 | ppl 282.61 | lr 1.65e-04 | 4.3s
+[oracle_small] step   2799 | loss 5.6597 | ppl 287.06 | lr 1.60e-04 | 4.2s
+[oracle_small] step   2849 | loss 5.6327 | ppl 279.42 | lr 1.56e-04 | 4.3s
+[oracle_small] step   2899 | loss 5.5812 | ppl 265.40 | lr 1.51e-04 | 4.3s
+[oracle_small] step   2949 | loss 5.5634 | ppl 260.70 | lr 1.46e-04 | 4.2s
+[oracle_small] step   2999 | loss 5.5516 | ppl 257.64 | lr 1.42e-04 | 4.3s
+[oracle_small] [EVAL] step   2999 | ppl 362.423 | switch_rate 0.4213 | cache_hit 0.8746
+[oracle_small] step   3049 | loss 5.5414 | ppl 255.05 | lr 1.37e-04 | 6.0s
+[oracle_small] step   3099 | loss 5.5684 | ppl 262.03 | lr 1.32e-04 | 4.3s
+[oracle_small] step   3149 | loss 5.5337 | ppl 253.08 | lr 1.28e-04 | 4.3s
+[oracle_small] step   3199 | loss 5.5306 | ppl 252.29 | lr 1.23e-04 | 4.3s
+[oracle_small] step   3249 | loss 5.5331 | ppl 252.92 | lr 1.19e-04 | 4.3s
+[oracle_small] step   3299 | loss 5.5466 | ppl 256.37 | lr 1.15e-04 | 4.3s
+[oracle_small] step   3349 | loss 5.5229 | ppl 250.36 | lr 1.10e-04 | 4.2s
+[oracle_small] step   3399 | loss 5.5472 | ppl 256.53 | lr 1.06e-04 | 4.3s
+[oracle_small] step   3449 | loss 5.5071 | ppl 246.44 | lr 1.02e-04 | 4.3s
+[oracle_small] step   3499 | loss 5.4764 | ppl 238.99 | lr 9.76e-05 | 4.3s
+[oracle_small] [EVAL] step   3499 | ppl 346.795 | switch_rate 0.4201 | cache_hit 0.8678
+[oracle_small] step   3549 | loss 5.4645 | ppl 236.16 | lr 9.35e-05 | 5.9s
+[oracle_small] step   3599 | loss 5.4597 | ppl 235.03 | lr 8.96e-05 | 4.4s
+[oracle_small] step   3649 | loss 5.4594 | ppl 234.95 | lr 8.57e-05 | 4.2s
+[oracle_small] step   3699 | loss 5.4420 | ppl 230.90 | lr 8.20e-05 | 4.3s
+[oracle_small] step   3749 | loss 5.4496 | ppl 232.67 | lr 7.83e-05 | 4.3s
+[oracle_small] step   3799 | loss 5.4706 | ppl 237.60 | lr 7.47e-05 | 4.3s
+[oracle_small] step   3849 | loss 5.4494 | ppl 232.61 | lr 7.13e-05 | 4.3s
+[oracle_small] step   3899 | loss 5.4433 | ppl 231.21 | lr 6.80e-05 | 4.2s
+[oracle_small] step   3949 | loss 5.4467 | ppl 232.00 | lr 6.47e-05 | 4.3s
+[oracle_small] step   3999 | loss 5.4338 | ppl 229.02 | lr 6.16e-05 | 4.4s
+[oracle_small] [EVAL] step   3999 | ppl 335.420 | switch_rate 0.4242 | cache_hit 0.8654
+[oracle_small] step   4049 | loss 5.4006 | ppl 221.53 | lr 5.87e-05 | 6.0s
+[oracle_small] step   4099 | loss 5.3910 | ppl 219.42 | lr 5.58e-05 | 4.3s
+[oracle_small] step   4149 | loss 5.4084 | ppl 223.28 | lr 5.31e-05 | 4.2s
+[oracle_small] step   4199 | loss 5.4165 | ppl 225.10 | lr 5.06e-05 | 4.3s
+[oracle_small] step   4249 | loss 5.3848 | ppl 218.06 | lr 4.81e-05 | 4.3s
+[oracle_small] step   4299 | loss 5.3880 | ppl 218.76 | lr 4.58e-05 | 4.3s
+[oracle_small] step   4349 | loss 5.4253 | ppl 227.07 | lr 4.37e-05 | 4.4s
+[oracle_small] step   4399 | loss 5.4037 | ppl 222.23 | lr 4.17e-05 | 4.3s
+[oracle_small] step   4449 | loss 5.3784 | ppl 216.67 | lr 3.99e-05 | 4.3s
+[oracle_small] step   4499 | loss 5.4040 | ppl 222.30 | lr 3.82e-05 | 4.3s
+[oracle_small] [EVAL] step   4499 | ppl 328.869 | switch_rate 0.4220 | cache_hit 0.8633
+[oracle_small] step   4549 | loss 5.3716 | ppl 215.21 | lr 3.66e-05 | 5.9s
+[oracle_small] step   4599 | loss 5.3552 | ppl 211.70 | lr 3.53e-05 | 4.2s
+[oracle_small] step   4649 | loss 5.3512 | ppl 210.87 | lr 3.40e-05 | 4.3s
+[oracle_small] step   4699 | loss 5.3351 | ppl 207.50 | lr 3.30e-05 | 4.3s
+[oracle_small] step   4749 | loss 5.3622 | ppl 213.19 | lr 3.21e-05 | 4.3s
+[oracle_small] step   4799 | loss 5.3468 | ppl 209.93 | lr 3.13e-05 | 4.2s
+[oracle_small] step   4849 | loss 5.3819 | ppl 217.43 | lr 3.07e-05 | 4.3s
+[oracle_small] step   4899 | loss 5.3668 | ppl 214.17 | lr 3.03e-05 | 4.2s
+[oracle_small] step   4949 | loss 5.3753 | ppl 216.01 | lr 3.01e-05 | 4.3s
+[oracle_small] step   4999 | loss 5.3708 | ppl 215.03 | lr 3.00e-05 | 4.2s
+[oracle_small] [EVAL] step   4999 | ppl 325.154 | switch_rate 0.4204 | cache_hit 0.8600
+
+Results saved to out/oracle_small_results.json
+{
+  "run_name": "oracle_small",
+  "variant": "oracle",
+  "model": "small",
+  "n_params": 8829312,
+  "lam": 0.1,
+  "anchor_coef": 0.1,
+  "hard_window": 4,
+  "seed": 42,
+  "loss": 5.784297981262207,
+  "perplexity": 325.1536959838381,
+  "switch_rate": 0.42044730392156865,
+  "utilisation_entropy": 1.937472403049469,
+  "lru_cache_hit_rate": 0.85996337890625,
+  "per_layer_switch_rate": {
+    "0": 0.645431399345398,
+    "1": 0.34197548031806946,
+    "2": 0.26235294342041016,
+    "3": 0.4320294260978699
+  }
+}
+
+real	7m31.662s
+user	7m27.710s
+sys	0m1.637s

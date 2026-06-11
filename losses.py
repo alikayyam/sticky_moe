@@ -81,6 +81,44 @@ def soft_consistency_loss(
     return total / len(router_probs_list)
 
 
+def anchor_consistency_loss(
+    router_probs_list: List[torch.Tensor],
+    window: int,
+) -> torch.Tensor:
+    """
+    Anchor constraint loss (Eq. hard_loss in paper).
+
+    Partition [0, T) into non-overlapping windows of W tokens.
+    The first token of each window (s = floor(t/W)*W) is the anchor.
+    Every subsequent token t in the window is penalised:
+
+        L_hard^(t) = (t - s) / W * || g_t - g_s ||_2^2
+
+    The linear ramp preserves flexibility early in the window and enforces
+    commitment by the end.  Anchor tokens contribute zero via ramp = 0.
+
+    Averaged over all tokens, batch elements, and layers.
+    """
+    device = router_probs_list[0].device
+    total = torch.zeros(1, device=device)
+
+    for probs in router_probs_list:
+        B, T, E = probs.shape
+        t_idx = torch.arange(T, device=device)
+        pos_in_window = t_idx % window           # [T]  0 at anchors
+        anchor_idx = t_idx - pos_in_window       # [T]  floor(t/W)*W
+
+        anchor_probs = probs[:, anchor_idx, :]   # [B, T, E]
+
+        # ramp: 0 at anchor, (W-1)/W at last token of window
+        ramp = (pos_in_window.float() / window)  # [T]
+
+        diff_sq = (probs - anchor_probs).pow(2).sum(dim=-1)  # [B, T]
+        total = total + (ramp * diff_sq).mean()
+
+    return total / len(router_probs_list)
+
+
 def compute_total_loss(
     lm_loss: torch.Tensor,
     router_probs_list: List[torch.Tensor],
@@ -88,11 +126,14 @@ def compute_total_loss(
     n_experts: int,
     load_balance_coef: float,
     consistency_coef: float,
+    anchor_coef: float = 0.0,
+    anchor_window: int = 4,
 ) -> torch.Tensor:
     """
     Combine LM loss with auxiliary terms.
 
-    consistency_coef == 0  →  no consistency term (baseline / oracle / hard variants)
+    consistency_coef == 0  →  no soft chain-consistency term
+    anchor_coef == 0       →  no anchor-window term
     load_balance_coef == 0 →  no load balance term (not recommended)
     """
     loss = lm_loss
@@ -102,5 +143,8 @@ def compute_total_loss(
 
     if consistency_coef > 0:
         loss = loss + consistency_coef * soft_consistency_loss(router_probs_list)
+
+    if anchor_coef > 0:
+        loss = loss + anchor_coef * anchor_consistency_loss(router_probs_list, anchor_window)
 
     return loss

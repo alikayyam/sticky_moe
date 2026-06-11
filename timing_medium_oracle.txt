@@ -1,0 +1,140 @@
+Using device: cuda
+Loading data...
+Model: medium  |  Parameters: 22,377,216
+[oracle_medium] step     49 | loss 10.6445 | ppl 41961.03 | lr 2.94e-05 | 6.7s
+[oracle_medium] step     99 | loss 10.0025 | ppl 22082.31 | lr 5.94e-05 | 6.2s
+[oracle_medium] step    149 | loss 9.1698 | ppl 9602.64 | lr 8.94e-05 | 6.3s
+[oracle_medium] step    199 | loss 8.2396 | ppl 3787.95 | lr 1.19e-04 | 6.3s
+[oracle_medium] step    249 | loss 7.4770 | ppl 1766.91 | lr 1.49e-04 | 6.3s
+[oracle_medium] step    299 | loss 7.1666 | ppl 1295.50 | lr 1.79e-04 | 6.3s
+[oracle_medium] step    349 | loss 6.9626 | ppl 1056.39 | lr 2.09e-04 | 6.6s
+[oracle_medium] step    399 | loss 6.7993 | ppl 897.23 | lr 2.39e-04 | 6.5s
+[oracle_medium] step    449 | loss 6.6594 | ppl 780.09 | lr 2.69e-04 | 6.4s
+[oracle_medium] step    499 | loss 6.5844 | ppl 723.72 | lr 2.99e-04 | 6.5s
+[oracle_medium] [EVAL] step    499 | ppl 711.931 | switch_rate 0.3842 | cache_hit 0.9121
+[oracle_medium] step    549 | loss 6.5041 | ppl 667.86 | lr 3.00e-04 | 8.8s
+[oracle_medium] step    599 | loss 6.3800 | ppl 589.91 | lr 3.00e-04 | 6.7s
+[oracle_medium] step    649 | loss 6.3005 | ppl 544.86 | lr 2.99e-04 | 6.6s
+[oracle_medium] step    699 | loss 6.2577 | ppl 522.03 | lr 2.99e-04 | 6.6s
+[oracle_medium] step    749 | loss 6.2166 | ppl 500.98 | lr 2.98e-04 | 6.5s
+[oracle_medium] step    799 | loss 6.2156 | ppl 500.51 | lr 2.97e-04 | 6.5s
+[oracle_medium] step    849 | loss 6.1365 | ppl 462.42 | lr 2.96e-04 | 6.5s
+[oracle_medium] step    899 | loss 6.1428 | ppl 465.34 | lr 2.95e-04 | 6.5s
+[oracle_medium] step    949 | loss 6.0551 | ppl 426.27 | lr 2.93e-04 | 6.5s
+[oracle_medium] step    999 | loss 6.0315 | ppl 416.34 | lr 2.92e-04 | 6.5s
+[oracle_medium] [EVAL] step    999 | ppl 466.912 | switch_rate 0.3823 | cache_hit 0.9055
+[oracle_medium] step   1049 | loss 6.0135 | ppl 408.91 | lr 2.90e-04 | 8.8s
+[oracle_medium] step   1099 | loss 5.9800 | ppl 395.42 | lr 2.88e-04 | 6.4s
+[oracle_medium] step   1149 | loss 5.9175 | ppl 371.50 | lr 2.86e-04 | 6.4s
+[oracle_medium] step   1199 | loss 5.8373 | ppl 342.86 | lr 2.84e-04 | 6.6s
+[oracle_medium] step   1249 | loss 5.7652 | ppl 318.99 | lr 2.82e-04 | 6.6s
+[oracle_medium] step   1299 | loss 5.7718 | ppl 321.12 | lr 2.80e-04 | 6.6s
+[oracle_medium] step   1349 | loss 5.7401 | ppl 311.10 | lr 2.77e-04 | 6.6s
+[oracle_medium] step   1399 | loss 5.7334 | ppl 309.03 | lr 2.74e-04 | 6.5s
+[oracle_medium] step   1449 | loss 5.7191 | ppl 304.63 | lr 2.71e-04 | 6.6s
+[oracle_medium] step   1499 | loss 5.6904 | ppl 296.00 | lr 2.68e-04 | 6.6s
+[oracle_medium] [EVAL] step   1499 | ppl 373.753 | switch_rate 0.3750 | cache_hit 0.9052
+[oracle_medium] step   1549 | loss 5.6848 | ppl 294.35 | lr 2.65e-04 | 8.8s
+[oracle_medium] step   1599 | loss 5.6513 | ppl 284.67 | lr 2.62e-04 | 6.4s
+[oracle_medium] step   1649 | loss 5.6268 | ppl 277.77 | lr 2.59e-04 | 6.6s
+[oracle_medium] step   1699 | loss 5.6071 | ppl 272.34 | lr 2.55e-04 | 6.5s
+[oracle_medium] step   1749 | loss 5.4980 | ppl 244.20 | lr 2.52e-04 | 6.5s
+[oracle_medium] step   1799 | loss 5.4411 | ppl 230.71 | lr 2.48e-04 | 6.5s
+[oracle_medium] step   1849 | loss 5.4286 | ppl 227.84 | lr 2.44e-04 | 6.5s
+[oracle_medium] step   1899 | loss 5.4391 | ppl 230.22 | lr 2.41e-04 | 6.6s
+[oracle_medium] step   1949 | loss 5.4470 | ppl 232.07 | lr 2.37e-04 | 6.5s
+[oracle_medium] step   1999 | loss 5.4252 | ppl 227.06 | lr 2.33e-04 | 6.5s
+[oracle_medium] [EVAL] step   1999 | ppl 319.075 | switch_rate 0.3473 | cache_hit 0.9115
+[oracle_medium] step   2049 | loss 5.4145 | ppl 224.64 | lr 2.28e-04 | 8.7s
+[oracle_medium] step   2099 | loss 5.4041 | ppl 222.32 | lr 2.24e-04 | 6.7s
+[oracle_medium] step   2149 | loss 5.4043 | ppl 222.37 | lr 2.20e-04 | 6.5s
+[oracle_medium] step   2199 | loss 5.3283 | ppl 206.08 | lr 2.16e-04 | 6.4s
+[oracle_medium] step   2249 | loss 5.3498 | ppl 210.57 | lr 2.11e-04 | 6.7s
+[oracle_medium] step   2299 | loss 5.3174 | ppl 203.86 | lr 2.07e-04 | 6.4s
+[oracle_medium] step   2349 | loss 5.2016 | ppl 181.57 | lr 2.02e-04 | 6.5s
+[oracle_medium] step   2399 | loss 5.1818 | ppl 178.00 | lr 1.98e-04 | 6.6s
+[oracle_medium] step   2449 | loss 5.1798 | ppl 177.64 | lr 1.93e-04 | 6.8s
+[oracle_medium] step   2499 | loss 5.1735 | ppl 176.53 | lr 1.89e-04 | 6.5s
+[oracle_medium] [EVAL] step   2499 | ppl 285.041 | switch_rate 0.3408 | cache_hit 0.9090
+[oracle_medium] step   2549 | loss 5.1907 | ppl 179.59 | lr 1.84e-04 | 8.9s
+[oracle_medium] step   2599 | loss 5.1758 | ppl 176.94 | lr 1.79e-04 | 6.6s
+[oracle_medium] step   2649 | loss 5.1915 | ppl 179.73 | lr 1.75e-04 | 6.6s
+[oracle_medium] step   2699 | loss 5.1547 | ppl 173.25 | lr 1.70e-04 | 6.9s
+[oracle_medium] step   2749 | loss 5.1643 | ppl 174.92 | lr 1.65e-04 | 6.8s
+[oracle_medium] step   2799 | loss 5.1409 | ppl 170.87 | lr 1.60e-04 | 6.6s
+[oracle_medium] step   2849 | loss 5.1589 | ppl 173.96 | lr 1.56e-04 | 6.6s
+[oracle_medium] step   2899 | loss 5.0098 | ppl 149.87 | lr 1.51e-04 | 6.5s
+[oracle_medium] step   2949 | loss 5.0188 | ppl 151.22 | lr 1.46e-04 | 6.7s
+[oracle_medium] step   2999 | loss 4.9895 | ppl 146.87 | lr 1.42e-04 | 6.8s
+[oracle_medium] [EVAL] step   2999 | ppl 267.087 | switch_rate 0.3379 | cache_hit 0.9013
+[oracle_medium] step   3049 | loss 4.9778 | ppl 145.15 | lr 1.37e-04 | 9.0s
+[oracle_medium] step   3099 | loss 5.0275 | ppl 152.56 | lr 1.32e-04 | 6.6s
+[oracle_medium] step   3149 | loss 4.9812 | ppl 145.65 | lr 1.28e-04 | 6.6s
+[oracle_medium] step   3199 | loss 5.0118 | ppl 150.17 | lr 1.23e-04 | 6.8s
+[oracle_medium] step   3249 | loss 5.0015 | ppl 148.63 | lr 1.19e-04 | 6.7s
+[oracle_medium] step   3299 | loss 4.9512 | ppl 141.34 | lr 1.15e-04 | 6.6s
+[oracle_medium] step   3349 | loss 4.9701 | ppl 144.04 | lr 1.10e-04 | 6.7s
+[oracle_medium] step   3399 | loss 4.9900 | ppl 146.93 | lr 1.06e-04 | 6.8s
+[oracle_medium] step   3449 | loss 4.9439 | ppl 140.32 | lr 1.02e-04 | 6.8s
+[oracle_medium] step   3499 | loss 4.8614 | ppl 129.21 | lr 9.76e-05 | 6.8s
+[oracle_medium] [EVAL] step   3499 | ppl 253.892 | switch_rate 0.3310 | cache_hit 0.8994
+[oracle_medium] step   3549 | loss 4.8345 | ppl 125.77 | lr 9.35e-05 | 8.9s
+[oracle_medium] step   3599 | loss 4.8575 | ppl 128.70 | lr 8.96e-05 | 6.6s
+[oracle_medium] step   3649 | loss 4.8566 | ppl 128.59 | lr 8.57e-05 | 6.6s
+[oracle_medium] step   3699 | loss 4.8481 | ppl 127.50 | lr 8.20e-05 | 6.8s
+[oracle_medium] step   3749 | loss 4.8445 | ppl 127.04 | lr 7.83e-05 | 6.7s
+[oracle_medium] step   3799 | loss 4.8757 | ppl 131.07 | lr 7.47e-05 | 6.7s
+[oracle_medium] step   3849 | loss 4.8201 | ppl 123.98 | lr 7.13e-05 | 6.7s
+[oracle_medium] step   3899 | loss 4.8577 | ppl 128.72 | lr 6.80e-05 | 6.6s
+[oracle_medium] step   3949 | loss 4.8486 | ppl 127.56 | lr 6.47e-05 | 6.7s
+[oracle_medium] step   3999 | loss 4.8419 | ppl 126.71 | lr 6.16e-05 | 6.7s
+[oracle_medium] [EVAL] step   3999 | ppl 244.932 | switch_rate 0.3267 | cache_hit 0.8999
+[oracle_medium] step   4049 | loss 4.7593 | ppl 116.67 | lr 5.87e-05 | 9.1s
+[oracle_medium] step   4099 | loss 4.7454 | ppl 115.06 | lr 5.58e-05 | 6.8s
+[oracle_medium] step   4149 | loss 4.7104 | ppl 111.09 | lr 5.31e-05 | 6.7s
+[oracle_medium] step   4199 | loss 4.7809 | ppl 119.21 | lr 5.06e-05 | 6.7s
+[oracle_medium] step   4249 | loss 4.7680 | ppl 117.68 | lr 4.81e-05 | 6.8s
+[oracle_medium] step   4299 | loss 4.7676 | ppl 117.63 | lr 4.58e-05 | 6.8s
+[oracle_medium] step   4349 | loss 4.7488 | ppl 115.44 | lr 4.37e-05 | 6.8s
+[oracle_medium] step   4399 | loss 4.7727 | ppl 118.24 | lr 4.17e-05 | 6.8s
+[oracle_medium] step   4449 | loss 4.7506 | ppl 115.65 | lr 3.99e-05 | 6.8s
+[oracle_medium] step   4499 | loss 4.7370 | ppl 114.09 | lr 3.82e-05 | 6.5s
+[oracle_medium] [EVAL] step   4499 | ppl 241.933 | switch_rate 0.3269 | cache_hit 0.8962
+[oracle_medium] step   4549 | loss 4.7456 | ppl 115.07 | lr 3.66e-05 | 9.2s
+[oracle_medium] step   4599 | loss 4.7263 | ppl 112.88 | lr 3.53e-05 | 6.8s
+[oracle_medium] step   4649 | loss 4.6805 | ppl 107.82 | lr 3.40e-05 | 6.8s
+[oracle_medium] step   4699 | loss 4.6959 | ppl 109.50 | lr 3.30e-05 | 6.7s
+[oracle_medium] step   4749 | loss 4.7138 | ppl 111.48 | lr 3.21e-05 | 6.7s
+[oracle_medium] step   4799 | loss 4.6647 | ppl 106.14 | lr 3.13e-05 | 6.7s
+[oracle_medium] step   4849 | loss 4.7013 | ppl 110.09 | lr 3.07e-05 | 6.8s
+[oracle_medium] step   4899 | loss 4.7196 | ppl 112.12 | lr 3.03e-05 | 6.7s
+[oracle_medium] step   4949 | loss 4.6803 | ppl 107.80 | lr 3.01e-05 | 6.7s
+[oracle_medium] step   4999 | loss 4.6813 | ppl 107.91 | lr 3.00e-05 | 6.7s
+[oracle_medium] [EVAL] step   4999 | ppl 242.397 | switch_rate 0.3244 | cache_hit 0.8963
+
+Results saved to out/oracle_medium_results.json
+{
+  "run_name": "oracle_medium",
+  "variant": "oracle",
+  "model": "medium",
+  "n_params": 22377216,
+  "lam": 0.1,
+  "anchor_coef": 0.1,
+  "hard_window": 4,
+  "seed": 42,
+  "loss": 5.490575399398804,
+  "perplexity": 242.39664162062823,
+  "switch_rate": 0.32441911764705883,
+  "utilisation_entropy": 1.9435707032680511,
+  "lru_cache_hit_rate": 0.89633544921875,
+  "per_layer_switch_rate": {
+    "0": 0.5319314002990723,
+    "1": 0.20422059297561646,
+    "2": 0.2993725538253784,
+    "3": 0.26215195655822754
+  }
+}
+
+real	11m31.271s
+user	11m27.410s
+sys	0m1.615s

@@ -132,3 +132,35 @@ by +24 pp. The remaining medium runs (λ=0.2, hard W=2, ReMoE, oracle) are pendi
 - **Discussion** — revisit after showing the Pareto plot. The city analogy
   or a condensed version of the co-evolution argument makes for a clean
   intuitive summary of what the numbers show.
+
+
+
+
+
+
+
+
+
+
+
+
+Top-k runs twice in the hard variant. From model.py:163-176:
+
+Pass 1 — unbiased, just to see which experts were recently picked:
+
+
+router_probs_init = F.softmax(router_logits, dim=-1)
+topk_w_init, topk_idx_init = torch.topk(router_probs_init, self.top_k, dim=-1)
+Bias injection — add hard_bias (10.0) to the raw logits of any expert that appeared in topk_idx_init within the past W tokens:
+
+
+router_logits = hard_window_bias(router_logits, topk_idx_init, hard_window, hard_bias)
+Pass 2 — final routing on the biased distribution:
+
+
+router_probs = F.softmax(router_logits, dim=-1)
+topk_weight, topk_idx = torch.topk(router_probs, self.top_k, dim=-1)
+The reason for two passes: the window bias needs to know which experts were actually used in previous tokens (unbiased decisions), not which experts a biased routing would have hypothetically chosen. Using topk_idx_init for the bias computation keeps that signal clean.
+
+The net effect: if an expert was in your top-2 recently, its logit gets +10 before the final softmax, making it very likely to win again — that's what enforces temporal locality without a loss term.
+
