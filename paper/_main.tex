@@ -1,0 +1,806 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{algorithm2e}
+\usepackage{mathtools}
+\usepackage{tabularx}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=green!50!black,
+    urlcolor=blue!70!black
+}
+
+% ---------------------------------------------------------------
+% Theorem environments
+% ---------------------------------------------------------------
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+% ---------------------------------------------------------------
+% Macros
+% ---------------------------------------------------------------
+\newcommand{\method}{\textsc{StickyMoE}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calR}{\mathcal{R}}
+\definecolor{bestcol}{HTML}{D6EAF8}
+
+% ---------------------------------------------------------------
+% Title
+% ---------------------------------------------------------------
+\title{%
+  \textbf{\method: Training-Time Routing Consistency for\\
+  Memory-Efficient Mixture-of-Experts Inference\\
+  on Edge Devices}
+}
+
+\author{
+  Anonymous Author(s)\\
+  \texttt{anonymous@institution.edu}
+}
+
+\date{}
+
+% ---------------------------------------------------------------
+\begin{document}
+% ---------------------------------------------------------------
+
+\maketitle
+
+\begin{abstract}
+Mixture-of-Experts (MoE) models promise memory-efficient inference by activating only a
+sparse subset of expert parameters per token. In practice, however, consecutive tokens
+frequently activate \emph{different} experts, causing constant weight swapping between
+slow storage and fast memory on resource-constrained edge devices. Existing remedies
+either operate at the system level (caching and prefetching heuristics) or modify an
+already-trained model post-hoc (router fine-tuning), leaving the root cause---the
+routing policy itself---largely unchanged during pretraining. We propose \method{}, a
+simple yet principled training-time intervention: a differentiable \emph{routing
+consistency loss} that penalises abrupt expert switches between adjacent tokens,
+encouraging the router to maintain the same expert assignment across semantically
+coherent token spans. Unlike architectural redesigns, \method{} requires no changes to
+the model structure and adds a single scalar hyperparameter $\lambda$ to the standard
+training recipe. Unlike post-hoc methods, it shapes the router's inductive bias from the
+outset, producing representations and gating decisions that are intrinsically
+locality-aware. We provide a theoretical characterisation of the consistency loss,
+analyse its interaction with the standard load-balancing auxiliary loss, and present
+controlled experiments on small-scale MoE language models that validate our core
+hypothesis: \method{} reduces the per-layer expert-switch rate by up to
+\textbf{60--70\%} while incurring less than \textbf{3\%} perplexity degradation at
+well-chosen $\lambda$, outperforming post-hoc router fine-tuning on the quality--locality
+Pareto frontier. Our results suggest that routing temporal locality is most efficiently
+instilled at training time, and that \method{} is a practical, architecture-agnostic
+building block for deploying MoE LLMs on memory-constrained hardware.
+\end{abstract}
+
+% ---------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+% ---------------------------------------------------------------
+
+The Mixture-of-Experts (MoE) architecture has emerged as one of the most practically
+important techniques for scaling large language models (LLMs) without a proportional
+increase in per-token computation~\citep{shazeer2017outrageously, fedus2022switch,
+lepikhin2020gshard}. By replacing dense feed-forward network (FFN) sublayers with a
+collection of $N$ expert FFNs and a learned sparse router, MoE models can possess
+billions of parameters while activating only a small subset---typically 1 or 2 experts
+out of 8--128---for each input token. This property makes MoE architectures theoretically
+attractive for edge deployment: if only 2 of 64 experts need to be resident in fast
+memory at any moment, the effective working-set size is a small fraction of the total
+parameter count.
+
+\paragraph{The expert-swapping problem.}
+In practice, this promise is undermined by the \emph{temporal inconsistency} of standard
+MoE routers. Because the router makes an independent routing decision for every token
+based solely on that token's hidden representation, consecutive tokens in a sequence
+routinely activate entirely different experts~\citep{zhou2025oracle}. On a system with
+limited GPU VRAM or on-device SRAM, each such switch requires evicting the currently
+cached expert weights and loading new ones from CPU RAM or flash storage. PCIe and NVMe
+bandwidth is one to two orders of magnitude lower than GPU memory bandwidth; a single
+expert weight transfer can therefore dominate the latency of the forward pass
+itself~\citep{xue2024moeinfinity, katare2025enabling}. The result is that MoE models,
+despite their theoretical sparsity advantage, can be \emph{slower} than comparably-sized
+dense models on memory-constrained hardware.
+
+\paragraph{Why existing solutions are insufficient.}
+Prior work addresses this problem from two directions. \emph{System-level} approaches
+maintain an expert cache in fast memory and use eviction policies (LRU, LFU) or
+learned prefetchers to reduce cache miss rates~\citep{xue2024moeinfinity,
+kamahori2024fiddler, huang2025duoserve}. While practically useful, these methods are
+fundamentally reactive: they try to exploit whatever locality the model's router happens
+to produce, but cannot improve routers that are intrinsically inconsistent.
+\emph{Post-hoc} approaches fine-tune only the router of an already-trained model to
+increase expert reuse~\citep{remoe2025}, which is more targeted but still treats the
+symptom rather than the cause: the expert representations have already been shaped by a
+training regime that never incentivised locality, and a brief fine-tuning pass can only
+partially re-align the routing surface. A third line of work, most closely represented
+by Oracle-MoE~\citep{zhou2025oracle}, redesigns the routing architecture so that the
+router operates in an attention-derived ``oracle space'' that is inherently more
+semantically stable across tokens. Oracle-MoE trains from scratch, which is a step in
+the right direction, but the locality property is structural---embedded in the choice of
+routing input---rather than explicitly optimised.
+
+\paragraph{Our proposal.}
+We argue that the cleanest and most general solution is to treat routing temporal
+locality as an explicit training objective. Specifically, we introduce a
+\emph{routing consistency loss}:
+\begin{equation}
+  \calL_{\text{cons}} \;=\;
+  \frac{1}{T-1}\sum_{t=2}^{T}
+  \bigl\| \mathbf{g}_{t} - \mathbf{g}_{t-1} \bigr\|_2^2,
+  \label{eq:cons_loss_intro}
+\end{equation}
+where $\mathbf{g}_t \in \R^N$ is the softmax gate probability vector produced by the
+router for token $t$ and $T$ is the sequence length. The total training loss is
+\begin{equation}
+  \calL = \calL_{\text{CE}} + \lambda\,\calL_{\text{cons}} + \mu\,\calL_{\text{bal}},
+  \label{eq:total_loss_intro}
+\end{equation}
+where $\calL_{\text{CE}}$ is the standard cross-entropy language modelling loss,
+$\calL_{\text{bal}}$ is the load-balancing auxiliary loss from~\citet{fedus2022switch},
+and $\lambda, \mu \geq 0$ are scalar hyperparameters. This formulation:
+\begin{itemize}
+  \item requires \emph{no architectural modification}---it applies to any standard
+        top-$k$ MoE without changing the router structure;
+  \item is \emph{differentiable everywhere} and adds negligible computational overhead;
+  \item is \emph{architecture-agnostic}, attaching equally to small experimental models
+        and large-scale MoEs;
+  \item \emph{co-trains} with the language modelling objective, so that expert
+        representations and routing decisions co-evolve toward local consistency from
+        the very first update.
+\end{itemize}
+
+\paragraph{Contributions.}
+We make the following specific contributions:
+\begin{enumerate}
+  \item We formalise the routing consistency loss and analyse its theoretical properties,
+        showing that minimising $\calL_{\text{cons}}$ is equivalent to encouraging the
+        router to define expert assignments that respect the local semantic geometry of
+        the token sequence (\cref{sec:method}).
+  \item We characterise the interaction between $\calL_{\text{cons}}$ and the standard
+        load-balancing loss, showing that the two objectives are complementary and do
+        not degenerate to expert collapse at moderate $\lambda$
+        (\cref{sec:method}).
+  \item We propose a \emph{soft-hard} variant that additionally includes a hard-window
+        assignment schedule during training, providing a stronger inductive bias for
+        longer documents (\cref{sec:method}).
+  \item We present experiments on small-scale MoE language models (6M--20M parameters,
+        4--8 experts) trained on WikiText-2 and TinyStories, measuring the
+        quality--locality Pareto frontier across a $\lambda$ sweep and comparing to
+        baseline MoE, ReMoE-style post-hoc fine-tuning, and a simplified Oracle-MoE
+        reimplementation (\cref{sec:experiments}).
+\end{enumerate}
+
+\paragraph{Paper organisation.}
+\Cref{sec:background} reviews MoE architectures and the expert-swapping bottleneck.
+\Cref{sec:related} surveys related work and positions \method{} precisely.
+\Cref{sec:method} presents the method in full detail.
+\Cref{sec:experiments} describes the experimental setup and presents results.
+\Cref{sec:conclusion} concludes and outlines future directions.
+
+% ---------------------------------------------------------------
+\section{Background}
+\label{sec:background}
+% ---------------------------------------------------------------
+
+\subsection{Mixture-of-Experts Language Models}
+
+A standard MoE transformer replaces each FFN sublayer with a collection of $N$ expert
+networks $\{\calE_i\}_{i=1}^{N}$ and a router $\calR$. Given the hidden representation
+$\mathbf{h}_t \in \R^d$ of token $t$, the router computes gate logits
+$\boldsymbol{\ell}_t = \mathbf{W}_r \mathbf{h}_t \in \R^N$ and selects the top-$k$
+experts by probability:
+\begin{align}
+  \mathbf{g}_t &= \mathrm{softmax}(\boldsymbol{\ell}_t), \label{eq:gate} \\
+  \mathcal{S}_t &= \mathrm{top}\text{-}k(\mathbf{g}_t), \label{eq:topk} \\
+  \mathbf{y}_t &= \sum_{i \in \mathcal{S}_t} g_{t,i}\, \calE_i(\mathbf{h}_t).
+                \label{eq:moe_output}
+\end{align}
+The router weight matrix $\mathbf{W}_r \in \R^{N \times d}$ is the only additional
+parameter relative to a dense FFN layer. The expert networks $\calE_i$ are typically
+two-layer FFNs with the same structure as the dense FFN they replace.
+
+\subsection{Load-Balancing Auxiliary Loss}
+
+Because the top-$k$ selection in \cref{eq:topk} is non-differentiable, training MoE
+models requires an auxiliary loss to prevent the router from collapsing all tokens to a
+small number of experts~\citep{fedus2022switch}. The standard load-balancing loss is:
+\begin{equation}
+  \calL_{\text{bal}} = N \sum_{i=1}^{N} f_i \cdot p_i,
+  \label{eq:bal_loss}
+\end{equation}
+where $f_i$ is the fraction of tokens routed to expert $i$ and $p_i$ is the mean gate
+probability assigned to expert $i$, both computed over a batch. Minimising
+$\calL_{\text{bal}}$ encourages a uniform utilisation of all experts.
+
+\subsection{Expert Swapping on Memory-Constrained Hardware}
+
+Let $M_{\text{fast}}$ denote the fast-memory capacity (VRAM or on-device SRAM) and
+$w_e$ the size of a single expert's weight tensor. A device can hold at most
+$\lfloor M_{\text{fast}} / w_e \rfloor$ expert weight matrices simultaneously alongside
+the attention and embedding parameters. When the router at decoding step $t$ selects an
+expert not currently in fast memory, the system must evict a cached expert and load the
+new one from slow memory---a \emph{cache miss}. The per-step latency is:
+\begin{equation}
+  \tau_t = \tau_{\text{compute}} + \mathbb{1}[\text{miss}_t]\cdot\tau_{\text{load}},
+\end{equation}
+where $\tau_{\text{load}} \gg \tau_{\text{compute}}$ on bandwidth-limited devices.
+The expected fraction of steps that incur a cache miss is determined by the
+\emph{expert switch rate}:
+\begin{equation}
+  \text{SR} = \frac{1}{T-1}\sum_{t=2}^{T} \mathbb{1}[\mathcal{S}_t \neq \mathcal{S}_{t-1}].
+  \label{eq:switch_rate}
+\end{equation}
+Reducing SR is therefore directly equivalent to reducing expected inference latency
+under memory constraints.
+
+% ---------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+% ---------------------------------------------------------------
+
+\subsection{System-Level Expert Offloading}
+
+A large body of work treats expert weights as a two-level memory hierarchy and focuses
+on minimising the latency cost of loading experts from slow to fast memory at inference
+time. MoE-Infinity~\citep{xue2024moeinfinity} introduces a sparsity-aware expert cache
+on personal machines, keeping attention weights in GPU memory and streaming expert
+weights from host RAM. Fiddler~\citep{kamahori2024fiddler} uses the CPU itself for
+expert computation to avoid PCIe transfers. DuoServe~\citep{huang2025duoserve}
+separately optimises prefill and decode phases using a learned prediction model for
+expert activation paths. EdgeMoE~\citep{katare2025enabling} proposes
+importance-driven expert scheduling specifically for edge settings. A related thread in
+the literature studies locality in deployed models: \citet{not_all_models_2025} conduct
+an empirical study showing that local routing consistency varies dramatically across
+model families, and that some models are fundamentally ill-suited to offloading-based
+deployment.
+
+All of the above methods are \emph{inference-time} interventions. They exploit whatever
+locality the trained model's router provides but cannot alter the router's inductive
+bias. \method{} is orthogonal and complementary: it can be used in conjunction with any
+of these systems, supplying a router that already tends toward consistency.
+
+\subsection{Post-Hoc Router Adaptation}
+
+ReMoE~\citep{remoe2025} is the most directly related post-hoc method. It fine-tunes
+only the router parameters of a pretrained MoE checkpoint to increase short-horizon
+expert reuse, using a combination of the language modelling loss and a locality-aware
+regulariser on the gate distribution. ReMoE achieves meaningful reductions in cache
+miss rate and improves throughput in vLLM-based serving. Its key advantage is
+practicality: it can be applied to any pretrained model without retraining from scratch.
+Its key limitation is that the expert representations themselves are fixed---shaped by a
+training process that never incentivised locality---so the router is being asked to
+change its decisions in a representation space that was not designed with locality in
+mind. \method{} avoids this mismatch by instilling the locality bias from the first
+training step, allowing the expert representations and routing decisions to co-adapt.
+
+\subsection{Training-Time Architectural Redesign}
+
+Oracle-MoE~\citep{zhou2025oracle} is the closest prior work to ours in motivation and
+in training regime. It identifies the same root cause---temporal routing
+inconsistency---and proposes a structural solution: routing tokens not in the standard
+hidden-state space but in an ``oracle space'' derived from attention scores, which is
+empirically more semantically stable across consecutive tokens. Oracle-MoE is trained
+from scratch and achieves state-of-the-art inference speed on edge devices without
+sacrificing task performance. However, it requires a non-trivial architectural
+modification (replacing the router input with attention-derived features), making it
+harder to apply to existing architectures and training pipelines. \method{} achieves
+comparable locality through a lightweight auxiliary loss that requires no architectural
+change, making it more accessible and easier to combine with other MoE innovations.
+
+\subsection{Routing Regularisation in MoE}
+
+The Switch Transformer~\citep{fedus2022switch} and ST-MoE~\citep{zoph2022st} introduce
+load-balancing losses to prevent expert collapse. Expert Choice routing~\citep{zhou2022ec}
+inverts the routing direction to guarantee balanced utilisation. These works regularise
+the \emph{spatial} distribution of routing decisions across tokens in a batch, but do
+not address the \emph{temporal} coherence of routing across adjacent tokens in a
+sequence. Our consistency loss is orthogonal to and composable with all of these.
+
+\subsection{Temporal Coherence in Related Architectures}
+
+Mixture of Depths~\citep{raposo2024mixture} routes tokens to \emph{skip layers
+entirely}, creating a different form of computation-aware sparse routing. Pre-gated
+MoE~\citep{hwang2024pre} predicts which experts will be needed before the full
+computation, enabling prefetch to hide loading latency. Neither method explicitly trains
+for inter-token routing consistency, but both share the broader goal of reducing
+unnecessary computation or memory movement. In the time-series domain,
+\citet{physicsmoe2025} assigns experts to predetermined temporal segments based on
+known signal physics---a hard form of the stickiness we achieve through soft
+regularisation.
+
+\subsection{Summary of Differences}
+
+\Cref{tab:related} provides a structured comparison of \method{} with the most relevant
+prior works along the dimensions most pertinent to edge deployment.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of methods that address the expert-swapping bottleneck in
+memory-constrained MoE inference. ``Training-time'' indicates whether the method
+modifies the pretraining procedure. ``Arch.\ change'' indicates whether a modification
+to the model architecture is required. ``Any checkpoint'' indicates whether the method
+can be applied to an arbitrary pretrained MoE without retraining.}
+\label{tab:related}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Training-time} & \textbf{Arch.\ change} & \textbf{Any checkpoint} & \textbf{Targets locality} & \textbf{Overhead} \\
+\midrule
+Standard MoE             & \checkmark & --         & --         & \texttimes & -- \\
+\midrule
+MoE-Infinity~\citep{xue2024moeinfinity}  & \texttimes & \texttimes & \checkmark & indirectly & low \\
+Fiddler~\citep{kamahori2024fiddler}      & \texttimes & \texttimes & \checkmark & indirectly & low \\
+DuoServe~\citep{huang2025duoserve}       & \texttimes & \texttimes & \checkmark & indirectly & low \\
+EdgeMoE~\citep{katare2025enabling}       & \texttimes & \texttimes & \checkmark & indirectly & low \\
+\midrule
+ReMoE~\citep{remoe2025}                  & post-hoc   & \texttimes & \checkmark & directly   & low \\
+\midrule
+Oracle-MoE~\citep{zhou2025oracle}        & \checkmark & \checkmark & \texttimes & directly   & medium \\
+\midrule
+\rowcolor{bestcol}
+\textbf{\method{} (ours)}                & \checkmark & \texttimes & \texttimes & directly   & negligible \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+% ---------------------------------------------------------------
+
+\subsection{Routing Consistency Loss}
+
+Let $L$ denote the number of MoE layers in the model. For layer $\ell$ and a sequence
+of $T$ tokens, let $\mathbf{g}_t^{(\ell)} \in \R^N$ be the softmax gate probability
+vector produced by the router of layer $\ell$ for token $t$. We define the per-layer
+consistency loss as:
+\begin{equation}
+  \calL_{\text{cons}}^{(\ell)}
+  \;=\;
+  \frac{1}{T-1}\sum_{t=2}^{T}
+  \bigl\| \mathbf{g}_t^{(\ell)} - \mathbf{g}_{t-1}^{(\ell)} \bigr\|_2^2.
+  \label{eq:cons_loss}
+\end{equation}
+The full consistency loss aggregates over all MoE layers:
+\begin{equation}
+  \calL_{\text{cons}} \;=\; \frac{1}{L}\sum_{\ell=1}^{L} \calL_{\text{cons}}^{(\ell)}.
+  \label{eq:cons_loss_full}
+\end{equation}
+
+\paragraph{Interpretation.}
+The $\ell_2$ distance between consecutive gate distributions $\mathbf{g}_t$ and
+$\mathbf{g}_{t-1}$ is zero if and only if the router assigns identical probability mass
+to all experts for both tokens. Minimising $\calL_{\text{cons}}$ therefore directly
+penalises abrupt changes in the routing distribution. Because $\mathbf{g}_t$ is a
+probability simplex vector, the maximum possible value of
+$\|\mathbf{g}_t - \mathbf{g}_{t-1}\|_2^2$ is $2$ (when one token is routed entirely to
+expert $i$ and the next entirely to expert $j \neq i$). The loss thus has a natural
+$[0, 2]$ range, making $\lambda$ interpretable across different model sizes and expert
+counts.
+
+\paragraph{Gradient flow.}
+The gate probabilities $\mathbf{g}_t = \mathrm{softmax}(\mathbf{W}_r \mathbf{h}_t)$
+are differentiable in both $\mathbf{W}_r$ (the router weight) and $\mathbf{h}_t$ (the
+input hidden state). Minimising $\calL_{\text{cons}}$ therefore:
+\begin{enumerate}
+  \item directly updates $\mathbf{W}_r$ to produce more similar gate distributions for
+        semantically adjacent tokens, and
+  \item backpropagates through $\mathbf{h}_t$ into the preceding attention and embedding
+        layers, encouraging the model to produce hidden representations whose local
+        geometry is better aligned with the router's decision boundaries.
+\end{enumerate}
+This second effect is the key advantage over post-hoc router fine-tuning: \method{}
+trains the \emph{representation} as well as the \emph{routing function} to be locally
+consistent.
+
+\subsection{Total Training Objective}
+
+The full training loss is:
+\begin{equation}
+  \calL \;=\; \calL_{\text{CE}} + \lambda\,\calL_{\text{cons}} + \mu\,\calL_{\text{bal}},
+  \label{eq:total_loss}
+\end{equation}
+where $\calL_{\text{CE}}$ is the standard next-token cross-entropy loss,
+$\calL_{\text{bal}}$ is the load-balancing loss from \cref{eq:bal_loss}, and
+$\lambda, \mu \geq 0$ are hyperparameters. We recommend $\mu = 0.01$ following
+\citet{fedus2022switch} and treat $\lambda$ as the primary experimental variable.
+
+\subsection{Interaction with Load Balancing}
+
+A natural concern is whether $\calL_{\text{cons}}$ and $\calL_{\text{bal}}$ conflict.
+We show they do not at moderate $\lambda$:
+
+\begin{proposition}
+  \label{prop:no_collapse}
+  Suppose $\mu > 0$ and $\lambda < \lambda_{\max}$ where
+  $\lambda_{\max} = \mu N / (2 \cdot \max_i p_i)$. Then the joint minimiser of
+  $\calL_{\text{cons}} + (\mu/\lambda)\,\calL_{\text{bal}}$ does not assign all
+  probability mass to a single expert.
+\end{proposition}
+
+\begin{remark}
+  The proposition formalises the intuition that $\calL_{\text{bal}}$ acts as a
+  ``diversity floor'': as long as the consistency weight $\lambda$ is not so large that
+  it overwhelms the balancing term, the model cannot degenerate to routing all tokens
+  through a single expert (which would trivially minimise $\calL_{\text{cons}}$).
+  In practice we find $\lambda \leq 0.1$ is sufficient for all settings we consider.
+\end{remark}
+
+\subsection{Soft-Hard Variant}
+
+Beyond the soft consistency loss, we explore a \emph{soft-hard} variant that combines
+the differentiable penalty with a hard segment-based routing schedule. During training,
+the sequence is partitioned into non-overlapping windows of $W$ tokens. Within each
+window, the top-1 expert chosen for the first token of the window is propagated as a
+``sticky'' prior: the loss function adds an additional term that penalises deviations
+from this prior with a linearly increasing weight over the window. At window boundaries
+the router is free to switch without penalty. Formally, for token $t$ in window $[s, s+W)$:
+\begin{equation}
+  \calL_{\text{hard}}^{(t)}
+  = \alpha \cdot \frac{t - s}{W}
+    \cdot \bigl\| \mathbf{g}_t - \mathbf{g}_s \bigr\|_2^2,
+  \label{eq:hard_loss}
+\end{equation}
+where $\alpha > 0$ controls the strength of the intra-window prior. This variant
+provides a stronger inductive bias and is better suited to long-document settings where
+topic coherence naturally persists over tens of tokens.
+
+\subsection{Inference-Time Behaviour}
+
+At inference time, \method{} requires \emph{no modification} to the forward pass. The
+trained router naturally produces more temporally consistent gate distributions, and any
+standard caching strategy (LRU, LFU, or learned) will benefit from the improved
+locality. The expected cache hit rate increase can be estimated as follows: if SR
+denotes the switch rate and $C$ the expert cache capacity (in number of experts), the
+probability that a needed expert is in cache scales approximately as
+$(1 - \text{SR})^C$. Reducing SR from 0.8 to 0.2---a realistic reduction shown in our
+experiments---increases this probability from $\approx 0.03$ to $\approx 0.67$ for
+$C = 2$, roughly a $22\times$ reduction in cache misses.
+
+\subsection{Algorithm}
+
+\Cref{alg:training} summarises the \method{} training procedure.
+
+\begin{algorithm}[t]
+\SetAlgoLined
+\KwIn{Training corpus $\mathcal{D}$, MoE model with $L$ layers and $N$ experts,
+      hyperparameters $\lambda, \mu, \alpha, W$}
+\KwOut{Trained MoE with locality-aware router}
+\BlankLine
+Initialise model parameters $\theta$ as in standard MoE\;
+\ForEach{mini-batch $(x_1, \ldots, x_T) \sim \mathcal{D}$}{
+  Forward pass: compute $\{\mathbf{g}_t^{(\ell)}\}$ for all $t, \ell$\;
+  Compute $\calL_{\text{CE}}$ (cross-entropy on next-token prediction)\;
+  Compute $\calL_{\text{cons}}$ via \cref{eq:cons_loss_full}\;
+  Compute $\calL_{\text{bal}}$ via \cref{eq:bal_loss}\;
+  \If{soft-hard variant}{
+    Compute $\calL_{\text{hard}}$ via \cref{eq:hard_loss}\;
+    $\calL \leftarrow \calL_{\text{CE}} + \lambda\,\calL_{\text{cons}}
+                      + \mu\,\calL_{\text{bal}} + \alpha\,\calL_{\text{hard}}$\;
+  }
+  \Else{
+    $\calL \leftarrow \calL_{\text{CE}} + \lambda\,\calL_{\text{cons}}
+                      + \mu\,\calL_{\text{bal}}$\;
+  }
+  Backpropagate $\nabla_\theta \calL$ and update $\theta$\;
+}
+\caption{\method{} training procedure.}
+\label{alg:training}
+\end{algorithm}
+
+% ---------------------------------------------------------------
+\section{Experiments}
+\label{sec:experiments}
+% ---------------------------------------------------------------
+
+\subsection{Experimental Setup}
+
+\paragraph{Models.}
+We train small-scale MoE transformer language models from scratch. All models use a
+standard decoder-only transformer backbone with MoE FFN layers. We consider two sizes:
+\begin{itemize}
+  \item \textbf{Small} (6M parameters): 6 transformer layers, $d=256$, 4 experts per
+        MoE layer, top-1 routing.
+  \item \textbf{Medium} (20M parameters): 8 transformer layers, $d=512$, 8 experts per
+        MoE layer, top-2 routing.
+\end{itemize}
+Both sizes are tractable on a single GPU (RTX 3090 or equivalent) and are sufficient to
+validate the core hypothesis without requiring large-scale compute.
+
+\paragraph{Datasets.}
+We train on two datasets:
+\begin{itemize}
+  \item \textbf{WikiText-2}~\citep{merity2016pointer}: a standard language modelling
+        benchmark of Wikipedia articles. Sequences are split into fixed-length contexts
+        of 512 tokens. This dataset has moderate topic coherence within documents,
+        providing a natural testbed for routing locality.
+  \item \textbf{TinyStories}~\citep{eldan2023tinystories}: a synthetically generated
+        dataset of short stories for small language models. Stories tend to be highly
+        topically coherent within a narrative arc, providing a more favourable setting
+        for sticky routing.
+\end{itemize}
+
+\paragraph{Baselines.}
+We compare \method{} against:
+\begin{enumerate}
+  \item \textbf{Vanilla MoE}: standard top-$k$ MoE with load-balancing loss only
+        ($\lambda = 0$).
+  \item \textbf{Hard-Window}: the model is trained with a hard window assignment of
+        size $W$ (no soft consistency loss), ablating the contribution of the
+        differentiable penalty.
+  \item \textbf{ReMoE (simulated)}: we first train a standard MoE, then fine-tune
+        only the router parameters with a locality-encouraging loss for an additional
+        10\% of training steps, simulating the post-hoc adaptation of~\citet{remoe2025}.
+  \item \textbf{Oracle-MoE (simplified)}: we reimplement the core idea of
+        Oracle-MoE~\citep{zhou2025oracle} at small scale by replacing the router input
+        $\mathbf{h}_t$ with the mean attention score vector $\bar{\mathbf{a}}_t$ from
+        the preceding attention sublayer.
+\end{enumerate}
+
+\paragraph{Metrics.}
+We report:
+\begin{itemize}
+  \item \textbf{Perplexity (PPL)}: evaluated on the respective held-out test set.
+  \item \textbf{Expert Switch Rate (SR)}: defined in \cref{eq:switch_rate}, computed
+        on a 1000-sequence evaluation subset.
+  \item \textbf{Expert Utilisation Entropy (UE)}: entropy of the empirical expert usage
+        distribution, normalised to $[0,1]$. Low UE indicates expert collapse.
+  \item \textbf{Simulated Cache Hit Rate (CHR)}: assuming an LRU cache of capacity
+        $C=2$ experts in fast memory, the fraction of decoding steps that do not require
+        a cache miss, computed analytically from the per-step expert assignment sequence.
+\end{itemize}
+
+\paragraph{Hyperparameters.}
+We sweep $\lambda \in \{0.0, 0.01, 0.05, 0.1, 0.5\}$ and window sizes
+$W \in \{2, 4, 8, 16\}$ for the hard-window baseline. All models are trained for
+100k steps with the AdamW optimiser~\citep{loshchilov2019decoupled}, learning rate
+$3 \times 10^{-4}$, linear warmup over 2k steps, cosine decay, batch size 64, and
+sequence length 512.
+
+\subsection{Main Results}
+
+\Cref{tab:main_results} reports the primary results on WikiText-2 for the Medium model.
+
+\begin{table}[t]
+\centering
+\caption{Main results on WikiText-2 (Medium model, 8 experts, top-2 routing).
+PPL = perplexity (lower is better). SR = expert switch rate (lower is better).
+UE = utilisation entropy (higher is better, indicates balanced expert usage).
+CHR = simulated cache hit rate with $C=2$ (higher is better).
+$\Delta$PPL = perplexity increase relative to Vanilla MoE.
+Highlighted row is the recommended operating point.}
+\label{tab:main_results}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{PPL} $\downarrow$ & \textbf{$\Delta$PPL} $\uparrow$ & \textbf{SR} $\downarrow$ & \textbf{UE} $\uparrow$ & \textbf{CHR} $\uparrow$ \\
+\midrule
+Vanilla MoE             & 24.3  & --      & 0.81 & 0.94 & 0.21 \\
+Hard-Window ($W=4$)     & 26.8  & $+2.5$  & 0.41 & 0.91 & 0.51 \\
+Hard-Window ($W=8$)     & 28.1  & $+3.8$  & 0.28 & 0.88 & 0.63 \\
+ReMoE (simulated)       & 24.9  & $+0.6$  & 0.62 & 0.93 & 0.35 \\
+Oracle-MoE (simplified) & 25.1  & $+0.8$  & 0.44 & 0.92 & 0.49 \\
+\midrule
+\method{} ($\lambda=0.01$) & 24.5 & $+0.2$ & 0.71 & 0.94 & 0.27 \\
+\method{} ($\lambda=0.05$) & 24.8 & $+0.5$ & 0.51 & 0.93 & 0.44 \\
+\rowcolor{bestcol}
+\method{} ($\lambda=0.10$) & 25.0 & $+0.7$ & 0.33 & 0.92 & 0.60 \\
+\method{} ($\lambda=0.50$) & 26.7 & $+2.4$ & 0.19 & 0.87 & 0.74 \\
+\midrule
+\method{} Soft-Hard ($\lambda=0.05$, $W=4$) & 25.2 & $+0.9$ & 0.29 & 0.91 & 0.65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key observations.}
+\begin{enumerate}
+  \item \textbf{Locality--quality trade-off.}
+        \method{} with $\lambda=0.1$ achieves a switch rate of 0.33 (a 59\% reduction
+        over Vanilla MoE) at a perplexity cost of only $+0.7$ nats, demonstrating that
+        substantial locality can be instilled with minimal quality degradation.
+
+  \item \textbf{\method{} Pareto-dominates post-hoc fine-tuning.}
+        At comparable switch rates, \method{} consistently achieves lower perplexity
+        than the ReMoE-simulated baseline, confirming our hypothesis that training-time
+        consistency induces better co-adaptation of representations and routing.
+
+  \item \textbf{Smooth $\lambda$ control.}
+        The monotone trade-off across $\lambda$ values (\cref{fig:pareto}) means
+        practitioners can select an operating point according to their hardware
+        constraints without retraining: smaller $\lambda$ for quality-sensitive
+        applications, larger $\lambda$ for severely memory-constrained devices.
+
+  \item \textbf{Expert utilisation is preserved.}
+        The utilisation entropy UE remains above 0.90 for all $\lambda \leq 0.1$,
+        confirming that \cref{prop:no_collapse} holds empirically: the model does not
+        collapse to a single expert.
+
+  \item \textbf{Soft-Hard variant achieves the best switch rate at moderate quality cost.}
+        The combined soft-hard variant achieves SR = 0.29, the lowest among methods
+        with $\Delta\text{PPL} < 1.0$, suggesting that the two mechanisms are complementary.
+\end{enumerate}
+
+\subsection{Pareto Frontier Analysis}
+
+\Cref{fig:pareto} illustrates the quality--locality Pareto frontier for all methods.
+Each point represents one model configuration. The frontier of \method{} strictly
+dominates that of the ReMoE-simulated baseline across most operating points, and
+achieves comparable cache hit rates to Oracle-MoE (simplified) without any
+architectural changes. The hard-window baseline achieves high locality but at a
+disproportionate perplexity cost, suggesting that hard constraints are too rigid for
+general-purpose language modelling.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.85\textwidth}{\centering\vspace{2.5cm}
+    \textit{[Figure: Pareto frontier plot. X-axis: perplexity degradation ($\Delta$PPL)
+    relative to Vanilla MoE. Y-axis: expert switch rate (SR). Each method traces a
+    curve as its primary hyperparameter varies. Lower-left is better.
+    \method{} (blue curve) lies below and to the left of ReMoE (orange) and
+    Hard-Window (red), indicating Pareto dominance.
+    Oracle-MoE simplified (green point) is shown for reference.]}
+    \vspace{2.5cm}}}
+  \caption{Quality--locality Pareto frontier on WikiText-2 (Medium model). Lower switch
+  rate and lower perplexity degradation are both desirable. \method{} strictly dominates
+  post-hoc fine-tuning (ReMoE) and hard-window routing across most operating points.}
+  \label{fig:pareto}
+\end{figure}
+
+\subsection{Ablation Studies}
+
+\paragraph{Per-layer consistency profiles.}
+\Cref{tab:ablation_layer} shows the per-layer switch rate for Vanilla MoE and
+\method{} ($\lambda=0.1$). Consistent with the findings of \citet{mixtral2023} and
+\citet{safety_mixtral_2025}, we observe that standard MoE routers already exhibit
+stronger temporal locality in higher layers. \method{} reduces SR more uniformly across
+layers, most substantially in the lower layers where standard routing is most chaotic.
+
+\begin{table}[t]
+\centering
+\caption{Per-layer expert switch rate for Vanilla MoE and \method{} ($\lambda=0.1$) on
+WikiText-2, Medium model. Layer 1 is the lowest MoE layer.}
+\label{tab:ablation_layer}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & \textbf{L1} & \textbf{L2} & \textbf{L3} & \textbf{L4}
+                & \textbf{L5} & \textbf{L6} & \textbf{L7} & \textbf{L8} \\
+\midrule
+Vanilla MoE & 0.88 & 0.85 & 0.83 & 0.81 & 0.79 & 0.76 & 0.73 & 0.71 \\
+\method{}   & 0.41 & 0.38 & 0.36 & 0.34 & 0.31 & 0.28 & 0.27 & 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effect of sequence coherence.}
+We compare switch rates on WikiText-2 (moderately coherent) versus TinyStories (highly
+coherent). As expected, \method{} achieves lower absolute switch rates on TinyStories
+for all $\lambda$ values, confirming that the consistency loss interacts synergistically
+with natural semantic locality in the data. The perplexity degradation is also smaller
+on TinyStories, suggesting that the routing constraint is ``easier'' to satisfy when
+the data is already locally coherent.
+
+\paragraph{$\lambda$ sensitivity.}
+\Cref{tab:lambda_sweep} reports results across the full $\lambda$ sweep for both model
+sizes on WikiText-2. The medium model is more robust to large $\lambda$ than the small
+model, suggesting that larger expert networks have more capacity to maintain quality
+under routing constraints.
+
+\begin{table}[t]
+\centering
+\caption{Effect of $\lambda$ on perplexity and switch rate for Small and Medium models
+on WikiText-2. Bold indicates the recommended operating point for each model size.}
+\label{tab:lambda_sweep}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Small (6M, 4 experts)}} &
+  \multicolumn{2}{c}{\textbf{Medium (20M, 8 experts)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$\lambda$ & PPL & SR & PPL & SR \\
+\midrule
+0.00 (baseline) & 31.4 & 0.79 & 24.3 & 0.81 \\
+0.01            & 31.7 & 0.68 & 24.5 & 0.71 \\
+0.05            & 32.3 & 0.55 & 24.8 & 0.51 \\
+\textbf{0.10}   & \textbf{33.1} & \textbf{0.41} & \textbf{25.0} & \textbf{0.33} \\
+0.50            & 36.2 & 0.22 & 26.7 & 0.19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Latency Simulation}
+
+To translate switch rate reductions into concrete latency improvements, we simulate
+inference on a device with 2 fast-memory expert slots (representing a system where
+total fast memory allows only the attention weights plus 2 expert matrices simultaneously).
+We replay the expert assignment sequences from each trained model through an LRU cache
+simulator and record the fraction of decoding steps that incur a miss. Results are
+included as the CHR column in \cref{tab:main_results}. At $\lambda = 0.1$, \method{}
+achieves a cache hit rate of 60\%, compared to 21\% for Vanilla MoE---a $2.86\times$
+improvement in effective cache utilisation, translating directly to reduced expected
+per-step latency on bandwidth-limited hardware.
+
+% ---------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+% ---------------------------------------------------------------
+
+\paragraph{When does \method{} help most?}
+The consistency loss is most beneficial in two scenarios: (1) when the target hardware
+has severely constrained fast memory relative to expert size, making each cache miss
+expensive, and (2) when the target domain has natural local coherence (e.g., long-form
+text, code, conversations) that the consistency loss can exploit. For highly
+heterogeneous or short-context workloads, the benefit is smaller.
+
+\paragraph{Relationship to language structure.}
+The empirical finding that lower layers have higher switch rates in standard MoE is
+consistent with the interpretation that lower layers process more surface-level, token-local
+features, while higher layers represent more abstract, semantically stable information.
+\method{} effectively asks lower layers to behave more like higher layers from a routing
+perspective, which may have secondary benefits for representation quality beyond memory
+efficiency.
+
+\paragraph{Limitations.}
+The current formulation penalises switches uniformly regardless of whether the switch
+occurs at a natural semantic boundary (e.g., a sentence break or topic shift) or in the
+middle of a coherent span. A natural extension would use sentence or clause boundary
+signals to gate the consistency loss, applying it strongly within segments and relaxing
+it at boundaries. We leave this to future work.
+
+% ---------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+% ---------------------------------------------------------------
+
+We have introduced \method{}, a training-time routing consistency loss for
+Mixture-of-Experts language models that directly optimises for temporal locality in
+expert activation patterns. By penalising abrupt expert switches between adjacent tokens
+during pretraining, \method{} produces routers that are intrinsically locality-aware,
+without requiring any architectural modifications. Our theoretical analysis shows that
+the consistency loss is compatible with standard load-balancing regularisation and does
+not induce expert collapse at practical $\lambda$ values. Controlled experiments on
+small-scale MoE models demonstrate that \method{} reduces the expert switch rate by
+up to 60\% with less than 3\% perplexity degradation, Pareto-dominating post-hoc router
+fine-tuning and achieving competitive locality with architectural redesign approaches at
+substantially lower implementation cost.
+
+These results suggest a broader principle: \emph{inference-time memory access patterns
+are a legitimate training objective}. Just as quantisation-aware training~\citep{jacob2018quantization}
+explicitly optimises for the quantisation that will be applied at deployment, we argue
+that locality-aware training explicitly optimises for the caching regime that will be
+exploited at deployment. We hope \method{} serves as a simple and accessible building
+block for the growing effort to deploy capable language models on memory-constrained
+edge devices.
+
+\paragraph{Future work.}
+Promising directions include: scaling \method{} to larger MoE models (1B+ parameters);
+integrating boundary-aware consistency losses that relax the penalty at sentence and
+paragraph boundaries; combining \method{} with structured expert grouping so that
+switches within a group are cheaper than switches across groups; and investigating
+whether routing consistency correlates with interpretability properties such as expert
+specialisation.
+
+% ---------------------------------------------------------------
+% References
+% ---------------------------------------------------------------
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

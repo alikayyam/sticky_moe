@@ -1,0 +1,63 @@
+Based on everything we've discussed — StickyMoE, Q-K=V, and the general theme of inference-time memory efficiency — here are ideas that feel like natural neighbours:
+
+## Direct Extensions of Your Work
+
+**1. Layer-Adaptive λ**
+Instead of a fixed consistency penalty across all layers, learn a per-layer λ during training. Lower layers naturally have higher switch rates — maybe they *should* be allowed to switch more freely while higher layers are penalised harder. Could outperform fixed λ with no extra inference cost.
+
+**2. Boundary-Aware Sticky Routing**
+Your StickyMoE paper already mentions this as a limitation — the consistency loss penalises switches uniformly even at sentence boundaries. Use punctuation, BOS tokens, or a lightweight boundary detector to *gate* the consistency loss. Switch freely at natural boundaries, penalise heavily mid-sentence. More linguistically motivated and likely better perplexity.
+
+**3. Q-K=V meets MoE**
+Inside each MoE expert, apply Q-K=V projection sharing. You're compressing two orthogonal memory bottlenecks simultaneously — KV cache and expert weight size. The question is whether the two constraints interact negatively. Likely a clean paper if they don't.
+
+**4. Sticky Routing for Vision MoEs**
+As we discussed — spatial locality in images is stronger and more regular than temporal locality in text. A consistency loss over spatially adjacent patches rather than temporally adjacent tokens. Might work better than in language and opens a new application domain.
+
+---
+
+## New Ideas in the Same Spirit
+
+**5. Expert Specialisation Pressure**
+Standard MoE load balancing just ensures experts are used equally — it says nothing about *what* each expert specialises in. Add a loss that encourages experts to be maximally *different* from each other (e.g. penalise cosine similarity between expert weight matrices). Combined with sticky routing you'd get: fewer switches AND more meaningful specialisation. Clean story.
+
+**6. KV Cache Locality Training**
+Your Q-K=V paper reduces cache *size*. A complementary paper could reduce cache *access patterns* — train the model so that tokens attending to similar positions activate similar keys, making cache prefetching more predictable. Same philosophy as StickyMoE but for attention rather than MoE routing.
+
+**7. Quantisation-Aware Routing**
+When experts are quantised to 4-bit for edge deployment, some experts degrade more than others. Train the router to prefer experts that are *more robust to quantisation* — essentially routing around quantisation error at inference time. Novel angle that connects MoE routing with quantisation literature.
+
+**8. Shared Expert Warmup**
+In MoE training, experts are randomly initialised and take a long time to specialise. Add a curriculum where early training uses a single shared expert (essentially a dense model), then gradually splits into multiple experts as training progresses. Should reduce the chaotic early routing that wastes the first portion of training. Related to mixture of depths.
+
+**9. Predictive Routing**
+Instead of routing token $t$ based on its own hidden state, predict which expert token $t+1$ will need based on token $t$'s representation, and prefetch it during the current forward pass. Pure inference-time idea, no training change needed. Could be combined with StickyMoE — sticky routing makes the prediction easier because assignments don't change much.
+
+**10. Router Distillation**
+Train a tiny student router (2-layer MLP, much smaller than standard) to mimic a large teacher router's assignments, but constrained to produce more locally consistent decisions. You get a cheaper router *and* better locality. Connects knowledge distillation literature to MoE efficiency.
+
+---
+
+## Slightly Further Afield But Thematically Connected
+
+**11. Attention Head Stickiness**
+Same idea as StickyMoE but for attention heads in multi-head attention. Different heads tend to specialise (some attend locally, some globally, some to syntax). If head assignments were more temporally consistent it might reduce the redundant computation of heads that are effectively inactive for certain token types. Exploratory but novel.
+
+**12. Memory-Aware Training as a General Framework**
+This is the position paper angle we discussed — argue that every architectural component that gets cached or swapped at inference (KV cache, expert weights, attention heads) should have an explicit training-time objective that optimises for the caching regime. Your two papers are instances. Frame it as a unified principle. Could be a strong NeurIPS 2027 position paper with your existing work as evidence.
+
+---
+
+## My Top 3 Picks for You Specifically
+
+Given your track record and the compute you likely have access to:
+
+| Idea | Why | Effort |
+|---|---|---|
+| **Boundary-aware StickyMoE** | Natural follow-up, addresses your own paper's stated limitation, clean experiment | Low |
+| **Predictive routing** | No training change needed, pure inference system, fast to validate | Low-medium |
+| **Expert specialisation pressure** | Orthogonal to existing work, novel angle, composable with StickyMoE | Medium |
+
+The boundary-aware one is especially compelling because it directly answers the most obvious reviewer criticism of your current StickyMoE paper — making it useful both as a standalone contribution and as a strengthened version of the original.
+
+Which of these resonates with you?

@@ -1,0 +1,284 @@
+% ---------------------------------------------------------------
+% Core MoE papers
+% ---------------------------------------------------------------
+
+@inproceedings{shazeer2017outrageously,
+  title     = {Outrageously Large Neural Networks: The Sparsely-Gated
+               Mixture-of-Experts Layer},
+  author    = {Shazeer, Noam and Mirhoseini, Azalia and Maziarz, Krzysztof and
+               Davis, Andy and Le, Quoc and Hinton, Geoffrey and Dean, Jeff},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2017}
+}
+
+@inproceedings{fedus2022switch,
+  title     = {Switch Transformers: Scaling to Trillion Parameter Models with
+               Simple and Efficient Sparsity},
+  author    = {Fedus, William and Zoph, Barret and Shazeer, Noam},
+  booktitle = {Journal of Machine Learning Research},
+  volume    = {23},
+  number    = {120},
+  pages     = {1--39},
+  year      = {2022}
+}
+
+@inproceedings{lepikhin2020gshard,
+  title     = {{GShard}: Scaling Giant Models with Conditional Computation
+               and Automatic Sharding},
+  author    = {Lepikhin, Dmitry and Lee, HyoukJoong and Xu, Yuanzhong and
+               Chen, Dehao and Firat, Orhan and Huang, Yanping and Krikun,
+               Maxim and Shazeer, Noam and Chen, Zhifeng},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2021}
+}
+
+@inproceedings{zoph2022st,
+  title     = {{ST-MoE}: Designing Stable and Transferable Sparse Expert Models},
+  author    = {Zoph, Barret and Bello, Irwan and Kumar, Sameer and Du, Nan and
+               Huang, Yanping and Dean, Jeff and Shazeer, Noam and Fedus, William},
+  booktitle = {arXiv preprint arXiv:2202.08906},
+  year      = {2022}
+}
+
+@inproceedings{zhou2022ec,
+  title     = {Mixture-of-Experts with Expert Choice Routing},
+  author    = {Zhou, Yanqi and Lei, Tao and Liu, Hanxiao and Du, Nan and
+               Huang, Yanping and Zhao, Vincent and Dai, Andrew M. and
+               Chen, Zhifeng and Le, Quoc V. and Laudon, James},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022}
+}
+
+@article{jiang2024mixtral,
+  title   = {Mixtral of Experts},
+  author  = {Jiang, Albert Q. and Sablayrolles, Alexandre and Roux, Antoine and
+             Mensch, Arthur and Savary, Blanche and Bamford, Chris and
+             Chaplot, Devendra Singh and de las Casas, Diego and
+             Hanna, Emma Bou and Bressand, Florian and others},
+  journal = {arXiv preprint arXiv:2401.04088},
+  year    = {2024}
+}
+
+% ---------------------------------------------------------------
+% Locality and edge deployment
+% ---------------------------------------------------------------
+
+@inproceedings{zhou2025oracle,
+  title     = {{Oracle-MoE}: Locality-preserving Routing in the Oracle Space
+               for Memory-constrained Large Language Model Inference},
+  author    = {Zhou, Jixian and Dong, Fang and Huang, Ruijun and Cao, Hengjie and
+               Chen, Mengyi and Yang, Yifeng and Chen, Anrui and Dong, Mingzhi and
+               Wang, Yujiang and Li, Dongsheng and Clifton, David A. and
+               Lv, Qin and Zhu, Rui and Zhang, Chun and Yang, Fan and
+               Lu, Tun and Gu, Ning and Shang, Li},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning
+               (ICML)},
+  year      = {2025}
+}
+
+
+@article{remoe2025,
+  title={ReMoE: Boosting Expert Reuse through Router Fine-Tuning in Memory-Constrained MoE LLM Inference},
+  author={Zhu, Xiongwei and Liao, Xiaojian and Jiang, Tianyang and Zhang, Yusen and Wang, Liang and Xiao, Limin},
+  journal={arXiv preprint arXiv:2605.27081},
+  year={2026}
+}
+
+@article{not_all_models_2025,
+  title={Not All Models Suit Expert Offloading: On Local Routing Consistency of Mixture-of-Expert Models},
+  author={Liang, Jingcong and Wang, Siyuan and Tian, Miren and Li, Yitong and Tang, Duyu and Wei, Zhongyu},
+  journal={arXiv preprint arXiv:2505.16056},
+  year={2025}
+}
+
+
+
+@inproceedings{xue2024moeinfinity,
+  title     = {{MoE-Infinity}: Efficient {MoE} Inference on Personal Machines
+               with Sparsity-Aware Expert Cache},
+  author    = {Xue, Jiangfei and others},
+  booktitle = {arXiv preprint arXiv:2401.14361},
+  year      = {2024}
+}
+
+@inproceedings{kamahori2024fiddler,
+  title     = {Fiddler: {CPU-GPU} Orchestration for Fast Inference of
+               Mixture-of-Experts Models},
+  author    = {Kamahori, Keisuke and Gu, Yile and Zhu, Kan and Kasikci, Baris},
+  booktitle = {arXiv preprint arXiv:2402.07033},
+  year      = {2024}
+}
+
+
+
+@article{huang2025duoserve,
+  title={DuoServe-MoE: Dual-Phase Expert Prefetch and Cache Scheduling for Efficient MoE LLM Inference},
+  author={Zhang, Yuning and Pinkert, Grant and Yang, Nan and Li, Yanli and Yuan, Dong},
+  journal={arXiv preprint arXiv:2509.07379},
+  year={2025}
+}
+
+
+@article{katare2025enabling,
+  title={Enabling MoE on the Edge via Importance-Driven Expert Scheduling},
+  author={Zhu, Guoying and Li, Meng and Dai, Haipeng and Liu, Xuechen and Wang, Weijun and Li, Keran and Chen, Ligeng and Wang, Wei and others},
+  journal={arXiv preprint arXiv:2508.18983},
+  year={2025}
+}
+
+
+% ---------------------------------------------------------------
+% Related architectural and training approaches
+% ---------------------------------------------------------------
+
+@inproceedings{raposo2024mixture,
+  title     = {Mixture of Depths: Dynamically Allocating Compute in
+               Transformer Language Models},
+  author    = {Raposo, David and Ritter, Sam and Richards, Blake and
+               Lillicrap, Timothy and Humphreys, Peter Conway and
+               Santoro, Adam},
+  booktitle = {arXiv preprint arXiv:2404.02258},
+  year      = {2024}
+}
+
+@inproceedings{hwang2024pre,
+  title     = {Pre-gated {MoE}: An Algorithm-System Co-Design for Fast and
+               Scalable Mixture-of-Expert Inference},
+  author    = {Hwang, Ranggi and others},
+  booktitle = {Proceedings of the International Symposium on Computer
+               Architecture (ISCA)},
+  year      = {2024}
+}
+
+
+@article{physicsmoe2025,
+  title={EvidenceMoE: A Physics-Guided Mixture-of-Experts with Evidential Critics for Advancing Fluorescence Light Detection and Ranging in Scattering Media},
+  author={Erbas, Ismail and Demirkiran, Ferhat and Swaminathan, Karthik and Wang, Naigang and Nizam, Navid Ibtehaj and Radev, Stefan T and Maghraoui, Kaoutar El and Intes, Xavier and Pandey, Vikas},
+  journal={arXiv preprint arXiv:2505.21532},
+  year={2025}
+}
+
+
+% ---------------------------------------------------------------
+% Datasets and optimisers
+% ---------------------------------------------------------------
+
+@inproceedings{merity2016pointer,
+  title     = {Pointer Sentinel Mixture Models},
+  author    = {Merity, Stephen and Xiong, Caiming and Bradbury, James and
+               Socher, Richard},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2017}
+}
+
+@inproceedings{eldan2023tinystories,
+  title     = {{TinyStories}: How Small Can Language Models Be and Still Speak
+               Coherent English?},
+  author    = {Eldan, Ronen and Li, Yuanzhi},
+  booktitle = {arXiv preprint arXiv:2305.07759},
+  year      = {2023}
+}
+
+@article{soboleva2023slimpajama,
+  title   = {{SlimPajama}: A 627B Token Cleaned and Deduplicated Version of
+             {RedPajama}},
+  author  = {Soboleva, Daria and Al-Khateeb, Faisal and Myers, Robert and
+             Steeves, Jacob R and Hestness, Joel and Dey, Nolan},
+  journal = {arXiv preprint arXiv:2404.19553},
+  year    = {2023}
+}
+
+@inproceedings{loshchilov2019decoupled,
+  title     = {Decoupled Weight Decay Regularization},
+  author    = {Loshchilov, Ilya and Hutter, Frank},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2019}
+}
+
+% ---------------------------------------------------------------
+% Quantisation-aware training (cited in conclusion)
+% ---------------------------------------------------------------
+
+@inproceedings{jacob2018quantization,
+  title     = {Quantization and Training of Neural Networks for Efficient
+               Integer-Arithmetic-Only Inference},
+  author    = {Jacob, Benoit and Kligys, Skirmantas and Chen, Bo and Zhu,
+               Menglong and Tang, Matthew and Howard, Andrew and Adam, Hartwig
+               and Kalenichenko, Dmitry},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and
+               Pattern Recognition (CVPR)},
+  year      = {2018}
+}
+
+% ---------------------------------------------------------------
+% Routing analysis
+% ---------------------------------------------------------------
+
+@article{mixtral2023,
+  title   = {Mixtral of Experts},
+  author  = {Jiang, Albert Q. and others},
+  journal = {arXiv preprint arXiv:2401.04088},
+  year    = {2024},
+  note    = {Reports temporal locality in higher MoE layers}
+}
+
+@article{safety_mixtral_2025,
+  title={Safety-Oriented Routing Analysis of Mixtral MoE Under Benign and Harmful Prompts},
+  author={Siddiky, Md Nurul Absar},
+  journal={arXiv preprint arXiv:2605.24270},
+  year={2026}
+}
+
+@article{radford2019language,
+  title={Language models are unsupervised multitask learners},
+  author={Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya and others},
+  journal={OpenAI blog},
+  volume={1},
+  number={8},
+  pages={9},
+  year={2019}
+}
+
+@inproceedings{wolf2020transformers,
+  title={Transformers: State-of-the-art natural language processing},
+  author={Wolf, Thomas and Debut, Lysandre and Sanh, Victor and Chaumond, Julien and Delangue, Clement and Moi, Anthony and Cistac, Pierric and Rault, Tim and Louf, R{\'e}mi and Funtowicz, Morgan and others},
+  booktitle={Proceedings of the 2020 conference on empirical methods in natural language processing: system demonstrations},
+  pages={38--45},
+  year={2020}
+}
+
+
+
+@article{radford2018improving,
+  title={Improving language understanding by generative pre-training},
+  author={Radford, Alec and Narasimhan, Karthik and Salimans, Tim and Sutskever, Ilya and others},
+  year={2018},
+  publisher={San Francisco, CA, USA}
+}
+
+@inproceedings{press2017using,
+  title={Using the output embedding to improve language models},
+  author={Press, Ofir and Wolf, Lior},
+  booktitle={Proceedings of the 15th Conference of the European Chapter of the Association for Computational Linguistics: Volume 2, Short Papers},
+  pages={157--163},
+  year={2017}
+}
+
+
+
+@article{roller2021hash,
+  title={Hash layers for large sparse models},
+  author={Roller, Stephen and Sukhbaatar, Sainbayar and Weston, Jason and others},
+  journal={advances in neural information processing systems},
+  volume={34},
+  pages={17555--17566},
+  year={2021}
+}
+
+@article{van2017neural,
+  title={Neural discrete representation learning},
+  author={Van Den Oord, Aaron and Vinyals, Oriol and others},
+  journal={Advances in neural information processing systems},
+  volume={30},
+  year={2017}
+}

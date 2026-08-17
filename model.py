@@ -126,16 +126,25 @@ def hard_window_bias(
 # --------------------------------------------------------------------------- #
 
 class MoELayer(nn.Module):
-    def __init__(self, cfg: ModelConfig):
+    def __init__(self, cfg: ModelConfig, shared_experts: Optional[nn.ModuleList] = None):
         super().__init__()
         self.n_experts = cfg.n_experts
         self.top_k = cfg.top_k
         self.router_type = cfg.router_type
 
-        self.experts = nn.ModuleList([
-            Expert(cfg.n_embd, cfg.d_ff, cfg.dropout)
-            for _ in range(cfg.n_experts)
-        ])
+        # shared_experts is not None  ->  universal expert pool (Appendix C):
+        # every layer draws from the SAME expert weight tensors, so routing
+        # consistently to expert i at consecutive layers avoids a real
+        # memory reload. Each layer still has its own gate below, since the
+        # routing *decision* is layer-specific even when the expert pool is
+        # shared.
+        if shared_experts is not None:
+            self.experts = shared_experts
+        else:
+            self.experts = nn.ModuleList([
+                Expert(cfg.n_embd, cfg.d_ff, cfg.dropout)
+                for _ in range(cfg.n_experts)
+            ])
         # Router gate: maps [B, T, C] → [B, T, E]
         self.gate = nn.Linear(cfg.n_embd, cfg.n_experts, bias=False)
 
@@ -202,12 +211,12 @@ class MoELayer(nn.Module):
 # --------------------------------------------------------------------------- #
 
 class MoEBlock(nn.Module):
-    def __init__(self, cfg: ModelConfig):
+    def __init__(self, cfg: ModelConfig, shared_experts: Optional[nn.ModuleList] = None):
         super().__init__()
         self.ln1 = nn.LayerNorm(cfg.n_embd)
         self.attn = CausalSelfAttention(cfg)
         self.ln2 = nn.LayerNorm(cfg.n_embd)
-        self.moe = MoELayer(cfg)
+        self.moe = MoELayer(cfg, shared_experts=shared_experts)
 
     def forward(
         self,
@@ -234,11 +243,24 @@ class MoETransformer(nn.Module):
         super().__init__()
         self.cfg = cfg
 
+        # Universal expert pool (Appendix C, "cross_layer" variant): all
+        # layers share one set of N expert weight tensors instead of each
+        # layer owning its own. Built once here so it is registered exactly
+        # once in the parameter tree.
+        shared_experts = None
+        if cfg.share_experts_across_layers:
+            shared_experts = nn.ModuleList([
+                Expert(cfg.n_embd, cfg.d_ff, cfg.dropout)
+                for _ in range(cfg.n_experts)
+            ])
+
         self.transformer = nn.ModuleDict(dict(
             wte=nn.Embedding(cfg.vocab_size, cfg.n_embd),
             wpe=nn.Embedding(cfg.block_size, cfg.n_embd),
             drop=nn.Dropout(cfg.dropout),
-            h=nn.ModuleList([MoEBlock(cfg) for _ in range(cfg.n_layer)]),
+            h=nn.ModuleList([
+                MoEBlock(cfg, shared_experts=shared_experts) for _ in range(cfg.n_layer)
+            ]),
             ln_f=nn.LayerNorm(cfg.n_embd),
         ))
         self.lm_head = nn.Linear(cfg.n_embd, cfg.vocab_size, bias=False)

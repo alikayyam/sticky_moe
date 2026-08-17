@@ -1,0 +1,81 @@
+Yes, but let me reconcile them precisely with what ended up in the paper, because a few things evolved:
+
+## What's Consistent
+
+The core experiment is identical:
+- Train 3 variants (baseline, soft sticky, hard sticky)
+- Measure switch rate + perplexity + expert utilisation
+- Sweep λ for soft, sweep W for hard
+
+## What the Paper Added That You Need to Implement
+
+**Baselines you now must run:**
+
+1. **ReMoE simulated** — train vanilla MoE first, then fine-tune only `model.router` parameters for 10% more steps with the consistency loss. This is maybe 2 extra hours of work but critical for the paper's main claim.
+
+2. **Oracle-MoE simplified** — replace router input `h_t` with mean attention scores `a_t` from the preceding attention layer. About a day of implementation but reviewers will expect it.
+
+**Metrics you need to add:**
+
+The paper reports 4 metrics but the original experiment sketch only had 2. You need:
+```python
+# Already had these:
+perplexity
+switch_rate
+
+# Need to add:
+utilisation_entropy   # entropy of expert usage distribution
+cache_hit_rate        # simulate LRU cache with C=2 expert slots
+```
+
+The cache hit rate simulation is the most important addition — it's what converts your academic metric (switch rate) into a hardware-relevant number that makes the paper compelling.
+
+```python
+def simulate_lru_cache(expert_assignments, cache_size=2):
+    # expert_assignments: list of expert indices per step
+    cache = []
+    hits, total = 0, 0
+    for expert in expert_assignments:
+        if expert in cache:
+            hits += 1
+        else:
+            if len(cache) >= cache_size:
+                cache.pop(0)  # evict LRU
+            cache.append(expert)
+        total += 1
+    return hits / total
+```
+
+**Per-layer ablation** — log switch rate separately per MoE layer. This takes zero extra compute, just change how you aggregate:
+
+```python
+# Instead of averaging over layers, store per layer
+switch_rates_per_layer = {}
+for layer_idx, gate_probs in enumerate(all_layer_gates):
+    assignments = gate_probs.argmax(-1)  # [batch, seq]
+    switches = (assignments[:, 1:] != assignments[:, :-1]).float()
+    switch_rates_per_layer[layer_idx] = switches.mean().item()
+```
+
+## What You Can Simplify vs the Paper
+
+The paper says two datasets (WikiText-2 and TinyStories). For a first arxiv submission you can **start with WikiText-2 only** and add TinyStories as a secondary result. The core claim doesn't depend on it.
+
+The paper also mentions two model sizes (6M and 20M). You can **start with just the medium (20M)** for the main table and add the small model only for the lambda sensitivity table. That halves your compute.
+
+## Revised Timeline
+
+| Task | Time |
+|---|---|
+| Implement tiny MoE + consistency loss + metrics | 1–2 days |
+| Train baseline + λ sweep (5 runs) | 3–4 hours on single GPU |
+| Train ReMoE simulated | 1–2 hours |
+| Implement + train Oracle-MoE simplified | half a day |
+| Hard-window baseline (4 runs) | 2 hours |
+| Per-layer logging + cache sim | 1 hour |
+| Replace placeholder numbers in paper | 1 hour |
+| Make the Pareto plot | 1 hour |
+
+**Total: ~3–4 days of focused work** to go from the current paper draft to a submission-ready arxiv preprint with real numbers.
+
+The placeholder results in the paper are calibrated to be realistic — if your real numbers land roughly in that range, the story holds. If they're better, great. If the perplexity hit is larger than expected, the discussion section already has the framing to handle it.

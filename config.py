@@ -19,6 +19,9 @@ class ModelConfig:
     # "standard" uses token hidden state as router input
     # "oracle"   uses attention output (pre-projection) as router input
     router_type: str = "standard"
+    # Universal expert pool (Appendix C / "cross_layer" variant): every layer
+    # draws from the same N expert weight tensors instead of owning its own.
+    share_experts_across_layers: bool = False
 
 
 @dataclass
@@ -33,7 +36,8 @@ class TrainingConfig:
     variant: str = "baseline"
 
     # --- data ---
-    dataset: str = "wikitext-2-raw-v1"
+    # "wikitext2" or "tinystories" (see data.py / download_tinystories.py)
+    dataset: str = "wikitext2"
 
     # --- optimiser ---
     max_steps: int = 10_000
@@ -50,6 +54,8 @@ class TrainingConfig:
     hard_window: int = 4              # W      (hard window size in tokens)
     hard_bias: float = 10.0           # logit bonus for recently used experts (hard variant)
     anchor_coef: float = 0.1          # alpha  (anchor consistency loss, soft_hard variant)
+    cross_layer_coef: float = 0.1     # gamma  (cross-layer consistency loss, cross_layer variant)
+    boundary_aware: bool = False      # exempt sentence/line-boundary transitions from L_consist
 
     # --- ReMoE fine-tune phase ---
     # Applied after main training; fine-tunes only gate (router) params
@@ -89,4 +95,23 @@ MEDIUM = ModelConfig(
 #   MoE:   4 layers * 4 experts * 2*(256*1024) = 8.4M
 #   Total ~ 22.3M
 
-MODEL_SIZES = {"small": SMALL, "medium": MEDIUM}
+LARGE = ModelConfig(
+    n_embd=512, n_layer=8, n_head=8,
+    n_experts=8, d_ff=2048, block_size=256,
+)
+# Approx params (with weight tying):
+#   embed: 50257*512  = 25.7M   attn: 8*(4*512^2)        = 8.4M
+#   MoE:   8 layers * 8 experts * 2*(512*2048)           = 134M
+#   Total ~ 168M -- fits a single 16-24GB GPU; scale d_ff/n_layer up further
+#   for a ~300M-500M "xlarge" run if more VRAM/time is available.
+
+XLARGE = ModelConfig(
+    n_embd=768, n_layer=8, n_head=12,
+    n_experts=8, d_ff=2560, block_size=256,
+)
+# Approx params (with weight tying):
+#   embed: 50257*768 = 38.6M   attn: 8*(4*768^2) = 18.9M
+#   MoE:   8 layers * 8 experts * 2*(768*2560)   = 251.9M
+#   Total ~ 309.4M
+
+MODEL_SIZES = {"small": SMALL, "medium": MEDIUM, "large": LARGE, "xlarge": XLARGE}

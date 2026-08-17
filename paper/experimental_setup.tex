@@ -1,0 +1,462 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{parskip}
+
+% ------------------------------------------------------------------ %
+% Macros
+% ------------------------------------------------------------------ %
+\newcommand{\method}{StickyMoE}
+\newcommand{\Lconsist}{\mathcal{L}_{\text{consist}}}
+\newcommand{\Lbalance}{\mathcal{L}_{\text{balance}}}
+\newcommand{\Llm}{\mathcal{L}_{\text{lm}}}
+\newcommand{\Ltotal}{\mathcal{L}_{\text{total}}}
+\newcommand{\gt}{\mathbf{g}_t}
+\newcommand{\ht}{\mathbf{h}_t}
+\newcommand{\at}{\mathbf{a}_t}
+
+\title{\textbf{Experimental Setup}\\
+\large Dataset, Model Variants, and Evaluation Protocol}
+\author{\method{} — Sticky Routing for Memory-Efficient MoE Inference}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ------------------------------------------------------------------ %
+\section{Dataset}
+% ------------------------------------------------------------------ %
+
+\subsection{WikiText-2}
+
+All experiments use the WikiText-2 raw character dataset
+\cite{merity2016pointer} (version \texttt{wikitext-2-raw-v1}), a standard
+language modelling benchmark derived from verified Good and Featured Wikipedia
+articles.  We use the raw (un-tokenised) variant to avoid any pre-processing
+artefacts.
+
+\paragraph{Tokenisation.}
+Text is tokenised with the GPT-2 byte-pair encoding (BPE) vocabulary
+\cite{radford2019language} using the \texttt{GPT2Tokenizer} from the
+HuggingFace Transformers library \citep{wolf2020transformers}.  The vocabulary
+size is $|\mathcal{V}| = 50{,}257$.  Each split is tokenised as a single
+flat sequence; document boundaries are not marked with special tokens.
+
+\paragraph{Statistics.}
+After tokenisation the corpus yields the following token counts:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Split & Documents & Tokens \\
+\midrule
+Train      & 36,718 & 2,347,038 \\
+Validation & 3,760  & 242,643   \\
+Test       & 4,358  & 273,768   \\
+\bottomrule
+\end{tabular}
+\caption{WikiText-2 token counts after GPT-2 BPE tokenisation.}
+\label{tab:dataset}
+\end{table}
+
+\paragraph{Batching.}
+The flat token sequence is partitioned into non-overlapping fixed-length
+chunks of $T = 256$ tokens.  Each training batch consists of $B = 16$ such
+chunks drawn uniformly at random without replacement per epoch.  Targets are
+the same chunk shifted by one position, with the last token of each chunk
+predicting the first token of the immediately following chunk.
+
+\paragraph{Preprocessing.}
+Tokenised arrays are cached as 32-bit integer NumPy files after the first
+run to avoid redundant tokenisation.  No data augmentation is applied.
+
+% ------------------------------------------------------------------ %
+\section{Model Architecture}
+% ------------------------------------------------------------------ %
+
+\subsection{Base Architecture}
+
+All variants share a GPT-style \citep{radford2018improving} causal
+transformer in which every feed-forward network (FFN) layer is replaced by a
+Mixture-of-Experts (MoE) layer.  We evaluate two model sizes.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Size & $d_{\text{model}}$ & $n_{\text{layers}}$ & $n_{\text{heads}}$
+     & $n_{\text{experts}}$ & $d_{\text{ff}}$ & Parameters \\
+\midrule
+Small  & 128 & 4 & 4 & 4 & 512  & $\approx$8.8M \\
+Medium & 256 & 4 & 8 & 4 & 1024 & $\approx$22M  \\
+\bottomrule
+\end{tabular}
+\caption{Model configurations. $d_{\text{ff}}$ is the hidden dimension of
+each expert FFN. Parameters include the embedding matrix (shared with the
+output projection via weight tying).}
+\label{tab:models}
+\end{table}
+
+\paragraph{Routing.}
+Each MoE layer uses a linear gate
+$W_g \in \mathbb{R}^{d_{\text{model}} \times E}$ to produce unnormalised
+logits, which are normalised with softmax to yield the routing distribution
+$\gt \in \Delta^{E-1}$.  The top-$k=2$ experts by gate probability are
+activated; their outputs are weighted by the renormalised gate values and
+summed.
+
+\paragraph{Weight tying.}
+The token embedding matrix $W_e \in \mathbb{R}^{|\mathcal{V}| \times
+d_{\text{model}}}$ is shared with the output projection (lm head),
+following standard practice \citep{press2017using}.
+
+\paragraph{Positional encoding.}
+Learned absolute positional embeddings are used, with a maximum sequence
+length of 256.
+
+% ------------------------------------------------------------------ %
+\section{Training Variants}
+% ------------------------------------------------------------------ %
+
+All variants optimise a base objective
+\begin{equation}
+    \Ltotal = \Llm + \mu \cdot \Lbalance
+    \label{eq:base}
+\end{equation}
+where $\Llm$ is the standard cross-entropy language model loss and
+$\Lbalance$ is the Switch Transformer load-balancing auxiliary loss
+\citep{fedus2022switch} with coefficient $\mu = 0.01$.
+
+\subsection{Load-Balancing Loss}
+
+To prevent expert collapse — where all tokens route to a small subset of
+experts — we include the Switch Transformer auxiliary loss:
+\begin{equation}
+    \Lbalance = E \sum_{i=1}^{E} f_i \cdot p_i
+\end{equation}
+where $f_i$ is the fraction of tokens whose argmax gate assigns them to
+expert $i$, $p_i = \frac{1}{BT}\sum_{b,t} \gt^{(i)}$ is the mean gate
+probability for expert $i$, and $E$ is the number of experts.
+This loss is minimised when routing is uniform across experts.  The
+coefficient $\mu = 0.01$ keeps it secondary to the language model loss.
+
+\subsection{Variant 1 — Baseline}
+
+The baseline trains with Equation~\ref{eq:base} only.  No routing
+constraint is applied.  This serves as the control condition against which
+all other variants are measured.
+
+\subsection{Variant 2 — Soft Consistency (\method{})}
+
+The primary proposed method adds a differentiable consistency regulariser:
+\begin{equation}
+    \Ltotal = \Llm + \mu \cdot \Lbalance + \lambda \cdot \Lconsist
+    \label{eq:soft}
+\end{equation}
+\begin{equation}
+    \Lconsist = \frac{1}{BLT'} \sum_{b=1}^{B} \sum_{\ell=1}^{L}
+    \sum_{t=2}^{T} \left\| \mathbf{g}_{b,t}^{(\ell)} -
+    \mathbf{g}_{b,t-1}^{(\ell)} \right\|_2^2
+    \label{eq:consist}
+\end{equation}
+where $T' = T - 1$, $L$ is the number of MoE layers, and
+$\mathbf{g}_{b,t}^{(\ell)} \in \Delta^{E-1}$ is the softmax gate probability
+vector for batch element $b$, token position $t$, and layer $\ell$.  The
+loss penalises drift in the routing distribution between every pair of
+consecutive tokens within a sequence.
+
+Note that $\Lconsist$ penalises the full routing \emph{distribution}, not
+only the argmax assignment.  This provides a smooth, differentiable training
+signal that encourages the router to be temporally stable without hard
+constraints.
+
+The coefficient $\lambda$ controls the trade-off between perplexity and
+routing locality.  We sweep $\lambda \in \{0.01, 0.05, 0.1, 0.2, 0.5\}$
+on the small model to identify the Pareto-optimal operating point before
+evaluating the medium model.
+
+\subsection{Variant 3 — Hard Window}
+
+Rather than an auxiliary loss, the hard window variant constrains routing
+at the logit level.  For each token $t$ and layer $\ell$, a binary bonus
+$\beta \cdot \mathbf{m}_{b,t}^{(\ell)}$ is added to the router logits
+before softmax:
+\begin{equation}
+    \tilde{\ell}_{b,t,e}^{(\ell)} = \ell_{b,t,e}^{(\ell)} +
+    \beta \cdot \mathbf{1}\!\left[ e \in \mathcal{W}(b,t,W) \right]
+\end{equation}
+where $\mathcal{W}(b,t,W)$ is the set of experts that appeared in the
+top-$k$ routing decisions for positions $[t-W,\ldots,t-1]$ of batch
+element $b$, and $\beta = 10.0$ is the bias strength.  The window mask is
+computed from a detached copy of the current-step routing assignments via
+a vectorised cumulative sum, so no gradient flows through the constraint.
+
+We sweep the window size $W \in \{2, 4, 8\}$ on the small model.
+
+\subsection{Variant 4 — ReMoE (Post-Hoc Baseline)}
+
+This variant simulates the ReMoE approach \citep{wang2024remoe} of post-hoc
+router fine-tuning.  Training proceeds in two phases:
+
+\paragraph{Phase 1 — Standard training.}
+The full model is trained for $S$ steps with Equation~\ref{eq:base} only
+(identical to the baseline variant).  All parameters are updated.
+
+\paragraph{Phase 2 — Gate fine-tuning.}
+All parameters except the gate (router) linear layer in each MoE layer are
+frozen.  Only the gate weights $\{W_g^{(\ell)}\}_{\ell=1}^{L}$ are
+fine-tuned for $0.1 \times S$ additional steps with Equation~\ref{eq:soft}
+at a reduced learning rate of $10^{-4}$.
+
+This variant isolates the contribution of \emph{training-time} integration
+of the consistency constraint versus post-hoc correction.  Because expert
+FFN weights are fixed in Phase 2, the model cannot adapt to the new routing
+distribution, leading to a higher perplexity cost per unit of locality
+improvement compared to the soft variant.
+
+\subsection{Variant 5 — Oracle (Architectural Baseline)}
+
+A simplified reimplementation of Oracle-MoE \citep{li2024oracle}, which
+achieves routing locality by changing the router's input rather than its
+training objective.  In the standard router, logits are computed from the
+token hidden state $\ht \in \mathbb{R}^{d_{\text{model}}}$:
+\begin{equation}
+    \text{Standard: } \quad \mathbf{r}_t = W_g \, \ht
+\end{equation}
+In the oracle variant, the router input is replaced with the pre-projection
+attended values $\at \in \mathbb{R}^{d_{\text{model}}}$ from the preceding
+multi-head attention layer:
+\begin{equation}
+    \text{Oracle: } \quad \mathbf{r}_t = W_g \, \at
+\end{equation}
+where $\at = \text{Attention}(Q_t, K_{1:t}, V_{1:t})$ is the weighted sum
+of value vectors before the output projection.  Because $\at$ aggregates
+information over the full context via the attention mechanism, it is more
+temporally stable than $\ht$, and the resulting routing decisions exhibit
+greater locality as an emergent property.
+
+No auxiliary loss is added; the oracle variant uses Equation~\ref{eq:base}
+only.  Note that this is a simplified approximation of the full Oracle-MoE
+architecture; the original uses a learned projection into a compact oracle
+space \citep{li2024oracle}.
+
+\subsection{Variant 6 — Soft-Hard (Combined)}
+
+The soft-hard variant combines the soft chain consistency loss of
+Variant~2 with an anchor consistency loss that provides window-level
+coherence.  The sequence is partitioned into non-overlapping windows of
+$W$ tokens; the first token of each window serves as the anchor.  Every
+token $t$ is penalised for deviating from its window anchor $s$ (the
+start of the window containing $t$), with the penalty weighted by a
+linear ramp:
+\begin{equation}
+    \mathcal{L}_{\text{anchor}}^{(t)} =
+    \frac{t - s}{W} \left\| \mathbf{g}_{b,t}^{(\ell)} -
+    \mathbf{g}_{b,s}^{(\ell)} \right\|_2^2
+    \label{eq:anchor}
+\end{equation}
+The ramp weight $(t-s)/W$ is zero at the anchor itself and increases
+linearly to $(W-1)/W$ at the last token of the window, so late-window
+tokens face the strongest correction.  The full objective is:
+\begin{equation}
+    \Ltotal = \Llm + \mu \cdot \Lbalance + \lambda \cdot \Lconsist
+    + \alpha \cdot \mathcal{L}_{\text{anchor}}
+    \label{eq:soft_hard}
+\end{equation}
+where $\lambda$ controls pairwise chain drift (same as Variant~2) and
+$\alpha$ controls window-level anchor pull.
+
+The motivation is complementarity: the chain loss damps step-to-step
+drift but cannot prevent gradual cumulative drift within a window; the
+anchor loss provides a direct long-range correction by tying all
+window tokens back to a shared reference.
+
+We fix $\lambda = 0.1$ and $W = 4$ and sweep
+$\alpha \in \{0.05, 0.1, 0.5, 1.0\}$ on the small model.
+
+% ------------------------------------------------------------------ %
+\section{Training Protocol}
+% ------------------------------------------------------------------ %
+
+\subsection{Optimiser and Schedule}
+
+All variants are trained with AdamW \citep{loshchilov2018decoupled} with the
+following hyperparameters:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+Hyperparameter & Value \\
+\midrule
+Peak learning rate        & $3 \times 10^{-4}$ \\
+$\beta_1$, $\beta_2$      & $0.9$, $0.95$ \\
+Weight decay              & $0.1$ \\
+Gradient clipping         & $1.0$ (global $\ell_2$ norm) \\
+Warmup steps              & $500$ \\
+Total training steps      & $10{,}000$ \\
+Batch size                & $16$ sequences \\
+Sequence length           & $256$ tokens \\
+\bottomrule
+\end{tabular}
+\caption{Optimiser hyperparameters shared across all variants.}
+\label{tab:optim}
+\end{table}
+
+The learning rate follows a cosine decay schedule with linear warmup,
+decaying to $10\%$ of the peak value by the end of training.
+
+\subsection{Auxiliary Loss Coefficients}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Variant & $\mu$ (load balance) & $\lambda$ (chain consist.) & $\alpha$ (anchor consist.) \\
+\midrule
+Baseline   & 0.01 & — & — \\
+Soft       & 0.01 & $\{0.01, 0.05, 0.1, 0.2, 0.5\}$ & — \\
+Hard       & 0.01 & — & — \\
+Soft-Hard  & 0.01 & 0.1 & $\{0.05, 0.1, 0.5, 1.0\}$ \\
+ReMoE      & 0.01 & 0.1 (Phase 2 only) & — \\
+Oracle     & 0.01 & — & — \\
+\bottomrule
+\end{tabular}
+\caption{Auxiliary loss coefficients per variant. $\mu = 0.01$ is fixed
+across all variants.  The soft variant is swept over five values of
+$\lambda$; soft-hard fixes $\lambda = 0.1$ and sweeps $\alpha$ with $W = 4$.}
+\label{tab:coefficients}
+\end{table}
+
+\subsection{Initialisation}
+
+All weights are initialised with $\mathcal{N}(0, 0.02)$.  Residual
+projection weights are additionally scaled by $1/\sqrt{2 L}$ following
+\citet{radford2019language}, where $L$ is the number of transformer layers.
+All runs use a fixed random seed (42) for reproducibility.
+
+% ------------------------------------------------------------------ %
+\section{Evaluation Protocol}
+% ------------------------------------------------------------------ %
+
+\subsection{Metrics}
+
+We report four metrics evaluated on the full WikiText-2 validation split.
+
+\paragraph{Perplexity (PPL).}
+Standard token-level perplexity:
+\begin{equation}
+    \text{PPL} = \exp\!\left( -\frac{1}{N} \sum_{t=1}^{N} \log P(x_t \mid x_{<t}) \right)
+\end{equation}
+Lower is better.  PPL increase relative to the baseline quantifies the
+language model quality cost of routing constraints.
+
+\paragraph{Switch Rate (SR).}
+The fraction of consecutive token pairs $(t, t+1)$ within a sequence where
+the top-1 expert assignment changes:
+\begin{equation}
+    \text{SR} = \frac{1}{BLT'} \sum_{b,\ell,t}
+    \mathbf{1}\!\left[ \arg\max \mathbf{g}_{b,t}^{(\ell)} \neq
+    \arg\max \mathbf{g}_{b,t+1}^{(\ell)} \right]
+\end{equation}
+Lower switch rate means more temporally stable routing.  SR = 0 means the
+same expert is used for every token; SR = 1 means a different expert is used
+at every step.
+
+\paragraph{LRU Cache Hit Rate (CHR).}
+Expert accesses are simulated against a per-sequence Least Recently Used
+(LRU) cache of capacity $C = 2$ expert slots.  A hit occurs when the top-1
+expert for token $t$ is already resident in the cache.  The hit rate directly
+proxies the fraction of expert weight loads that can be served from fast
+on-chip memory rather than DRAM:
+\begin{equation}
+    \text{CHR} = \frac{\text{cache hits}}{\text{total expert accesses}}
+\end{equation}
+Higher is better.  $C = 2$ reflects a realistic edge device budget where two
+expert weight sets fit in fast memory simultaneously.
+
+\paragraph{Utilisation Entropy (UE).}
+Shannon entropy (in bits) of the empirical expert usage distribution,
+averaged over MoE layers:
+\begin{equation}
+    \text{UE} = -\sum_{i=1}^{E} \hat{p}_i \log_2 \hat{p}_i
+\end{equation}
+where $\hat{p}_i$ is the observed fraction of top-1 assignments to expert
+$i$.  Maximum entropy is $\log_2 E$ bits (uniform usage).  UE guards against
+expert collapse: a variant that achieves low switch rate by routing all tokens
+to one expert would show near-zero UE.
+
+\paragraph{Per-Layer Switch Rate.}
+Switch rate computed separately for each MoE layer, allowing us to examine
+whether the consistency loss distributes locality gains uniformly across
+depth or concentrates them in specific layers.
+
+\subsection{Evaluation Procedure}
+
+All metrics are computed over the full validation set at the end of training.
+During evaluation, the model is run in inference mode (no dropout, no
+gradient computation).  For the hard window variant, the logit bias is
+applied at evaluation time with the same window $W$ and bias strength
+$\beta$ used during training.
+
+% ------------------------------------------------------------------ %
+\section{Hardware and Runtime}
+% ------------------------------------------------------------------ %
+
+Experiments are conducted on a server with four NVIDIA GeForce GTX 1080 Ti
+GPUs (11 GB VRAM each, compute capability SM 6.1).  Training uses a single
+GPU.  All experiments use PyTorch 2.4.0 with CUDA 12.1.
+
+Measured wall-clock runtimes for 10,000 training steps (single GTX 1080 Ti,
+timed with \texttt{/usr/bin/time -v}):
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Model & Baseline & Soft & Hard & Soft-Hard & ReMoE \\
+\midrule
+Small  & 7.5 min & 7.5 min & 15.1 min & $\approx$8 min & 8.1 min \\
+Medium & $\approx$12 min & 16.8 min & 11.0 min & — & 12.5 min \\
+\bottomrule
+\end{tabular}
+\caption{Measured training runtimes per variant on a single GTX 1080 Ti.
+Hard window runs the router twice per token (unbiased pass to identify recent
+experts, biased pass for final routing), roughly doubling training time for
+the small model.  ReMoE runtimes include the 1,000-step Phase~2
+fine-tuning.  Medium baseline runtime estimated; soft-hard medium runs
+are pending.}
+\label{tab:runtimes}
+\end{table}
+
+% ------------------------------------------------------------------ %
+\section{Reproducibility}
+% ------------------------------------------------------------------ %
+
+All code, configuration, and dependency versions are committed to the
+project repository.  Exact package versions are specified in \texttt{uv.lock}.
+The WikiText-2 dataset is downloaded from the HuggingFace Hub
+(\texttt{Salesforce/wikitext}, split \texttt{wikitext-2-raw-v1}) and cached
+locally as NumPy arrays.  All experiments use seed 42.  The full experiment
+pipeline is reproducible by running:
+
+\begin{verbatim}
+uv sync
+uv run python download_data.py
+bash run_experiments.sh
+\end{verbatim}
+
+% ------------------------------------------------------------------ %
+\bibliography{stickymoe_references}
+\bibliographystyle{plainnat}
+% ------------------------------------------------------------------ %
+
+\end{document}

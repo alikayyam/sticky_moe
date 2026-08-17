@@ -103,11 +103,13 @@ def eval_single(args):
     else:
         device = torch.device("cpu")
 
-    mcfg = MODEL_SIZES[args.model]
+    mcfg = copy.copy(MODEL_SIZES[args.model])
     if args.variant == "oracle":
         mcfg.router_type = "oracle"
+    if args.variant == "cross_layer":
+        mcfg.share_experts_across_layers = True
 
-    _, val_loader = get_dataloaders(mcfg.block_size, batch_size=args.batch_size)
+    _, val_loader = get_dataloaders(mcfg.block_size, batch_size=args.batch_size, dataset=args.dataset)
 
     model = load_model(args.checkpoint, mcfg, device)
     print(f"Loaded {args.checkpoint}  ({model.num_parameters():,} params)")
@@ -166,8 +168,11 @@ def eval_all(args):
         mcfg = copy.copy(MODEL_SIZES[model_size])
         if variant == "oracle":
             mcfg.router_type = "oracle"
+        if variant == "cross_layer":
+            mcfg.share_experts_across_layers = True
 
-        _, val_loader = get_dataloaders(mcfg.block_size, batch_size=args.batch_size)
+        dataset = meta.get("dataset", "wikitext2")
+        _, val_loader = get_dataloaders(mcfg.block_size, batch_size=args.batch_size, dataset=dataset)
         model = load_model(str(ckpt), mcfg, device)
 
         hard_window = meta.get("hard_window", 0) if variant == "hard" else 0
@@ -415,8 +420,9 @@ def main():
     # Single checkpoint mode
     sp = subparsers.add_parser("single")
     sp.add_argument("--checkpoint", required=True)
-    sp.add_argument("--model", default="small", choices=["small", "medium"])
+    sp.add_argument("--model", default="small", choices=["small", "medium", "large", "xlarge"])
     sp.add_argument("--variant", default="baseline")
+    sp.add_argument("--dataset", default="wikitext2", choices=["wikitext2", "tinystories", "slimpajama"])
     sp.add_argument("--hard_window", type=int, default=4)
     sp.add_argument("--batch_size", type=int, default=16)
     sp.add_argument("--out_path", type=str, default="")
@@ -425,24 +431,24 @@ def main():
     # Batch mode
     ap = subparsers.add_parser("all")
     ap.add_argument("--out_dir", default="out")
-    ap.add_argument("--model", default="small", choices=["small", "medium"])
+    ap.add_argument("--model", default="small", choices=["small", "medium", "large", "xlarge"])
     ap.add_argument("--batch_size", type=int, default=16)
     ap.add_argument("--cpu", action="store_true")
 
     # Lambda sweep table
     lp = subparsers.add_parser("sweep")
     lp.add_argument("--out_dir", default="out")
-    lp.add_argument("--model", default="small", choices=["small", "medium"])
+    lp.add_argument("--model", default="small", choices=["small", "medium", "large", "xlarge"])
 
     # Hard window sweep table
     hp = subparsers.add_parser("hard_sweep")
     hp.add_argument("--out_dir", default="out")
-    hp.add_argument("--model", default="small", choices=["small", "medium"])
+    hp.add_argument("--model", default="small", choices=["small", "medium", "large", "xlarge"])
 
     # Full comparison table
     cp = subparsers.add_parser("compare")
     cp.add_argument("--out_dir", default="out")
-    cp.add_argument("--model", default="small", choices=["small", "medium"])
+    cp.add_argument("--model", default="small", choices=["small", "medium", "large", "xlarge"])
     cp.add_argument("--expand", action="store_true",
                     help="Show every soft λ and hard W row individually")
     cp.add_argument("--per_layer", action="store_true",

@@ -1,0 +1,28 @@
+[
+  {
+    "total_tokens": 212992,
+    "total_misses": 98478,
+    "measured_miss_rate": 0.4623553936298077,
+    "total_transfer_ms": 6345.882474444807,
+    "avg_transfer_ms_per_token": 0.029793994490144263,
+    "avg_transfer_ms_per_miss": 0.06443959538622643,
+    "expert_param_bytes": 524288,
+    "cache_size": 2,
+    "checkpoint": "out_good_five_methods/baseline_small.pt",
+    "model": "small",
+    "variant": "baseline"
+  },
+  {
+    "total_tokens": 212992,
+    "total_misses": 27846,
+    "measured_miss_rate": 0.1307373046875,
+    "total_transfer_ms": 1791.141986148432,
+    "avg_transfer_ms_per_token": 0.00840943315311576,
+    "avg_transfer_ms_per_miss": 0.06432313388452315,
+    "expert_param_bytes": 524288,
+    "cache_size": 2,
+    "checkpoint": "out_good_five_methods/soft_small_lam0.5_lam0.5.pt",
+    "model": "small",
+    "variant": "soft"
+  }
+]

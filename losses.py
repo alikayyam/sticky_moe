@@ -14,7 +14,7 @@ The hard-window variant modifies router logits inside the model forward pass
 """
 import torch
 import torch.nn.functional as F
-from typing import List
+from typing import List, Optional
 
 
 def load_balance_loss(
@@ -81,6 +81,61 @@ def soft_consistency_loss(
     return total / len(router_probs_list)
 
 
+def soft_consistency_loss_boundary_aware(
+    router_probs_list: List[torch.Tensor],
+    boundary_mask: torch.Tensor,
+) -> torch.Tensor:
+    """
+    Boundary-aware variant of soft_consistency_loss (paper Limitations):
+    exempts transitions that cross a sentence/line boundary from the penalty,
+    since a routing change right after a semantic boundary is expected rather
+    than a locality failure.
+
+    router_probs_list : list of [B, T, E] softmax gate probs, one per layer
+    boundary_mask      : [B, T-1] bool, True where the transition t->t+1
+                         should be EXEMPT from the penalty (see boundary.py)
+    """
+    device = router_probs_list[0].device
+    keep = (~boundary_mask).float()               # [B, T-1]: 1 where still penalised
+    denom = keep.sum().clamp(min=1.0)
+    total = torch.zeros(1, device=device)
+
+    for probs in router_probs_list:
+        diff = probs[:, 1:, :] - probs[:, :-1, :]  # [B, T-1, E]
+        sq = (diff ** 2).sum(dim=-1)               # [B, T-1]
+        total = total + (sq * keep).sum() / denom
+
+    return total / len(router_probs_list)
+
+
+def cross_layer_consistency_loss(
+    router_probs_list: List[torch.Tensor],
+) -> torch.Tensor:
+    """
+    Cross-layer consistency loss (Appendix C, Eq. L_cross): penalises routing
+    drift between consecutive layers for the SAME token, targeting the
+    single-token decode access pattern rather than the prefill/batched-decode
+    pattern that L_consist targets.
+
+    This loss is well-defined for any MoE, but only translates into a real
+    cache benefit when experts are shared across layers
+    (ModelConfig.share_experts_across_layers=True) -- see model.py.
+
+    router_probs_list : list of [B, T, E] softmax gate probs, one per layer
+    """
+    device = router_probs_list[0].device
+    total = torch.zeros(1, device=device)
+    n_pairs = len(router_probs_list) - 1
+    if n_pairs <= 0:
+        return total
+
+    for l in range(n_pairs):
+        diff = router_probs_list[l + 1] - router_probs_list[l]  # [B, T, E]
+        total = total + (diff ** 2).sum(dim=-1).mean()
+
+    return total / n_pairs
+
+
 def anchor_consistency_loss(
     router_probs_list: List[torch.Tensor],
     window: int,
@@ -128,6 +183,8 @@ def compute_total_loss(
     consistency_coef: float,
     anchor_coef: float = 0.0,
     anchor_window: int = 4,
+    boundary_mask: Optional[torch.Tensor] = None,
+    cross_layer_coef: float = 0.0,
 ) -> torch.Tensor:
     """
     Combine LM loss with auxiliary terms.
@@ -135,6 +192,9 @@ def compute_total_loss(
     consistency_coef == 0  →  no soft chain-consistency term
     anchor_coef == 0       →  no anchor-window term
     load_balance_coef == 0 →  no load balance term (not recommended)
+    boundary_mask is not None → soft chain-consistency term exempts
+        boundary transitions (see boundary.py)
+    cross_layer_coef > 0    →  + cross-layer consistency term (Appendix C)
     """
     loss = lm_loss
 
@@ -142,9 +202,17 @@ def compute_total_loss(
         loss = loss + load_balance_coef * load_balance_loss(router_logits_list, n_experts)
 
     if consistency_coef > 0:
-        loss = loss + consistency_coef * soft_consistency_loss(router_probs_list)
+        if boundary_mask is not None:
+            loss = loss + consistency_coef * soft_consistency_loss_boundary_aware(
+                router_probs_list, boundary_mask
+            )
+        else:
+            loss = loss + consistency_coef * soft_consistency_loss(router_probs_list)
 
     if anchor_coef > 0:
         loss = loss + anchor_coef * anchor_consistency_loss(router_probs_list, anchor_window)
+
+    if cross_layer_coef > 0:
+        loss = loss + cross_layer_coef * cross_layer_consistency_loss(router_probs_list)
 
     return loss

@@ -55,6 +55,34 @@ def per_layer_switch_rate(topk_idx_list: List[torch.Tensor]) -> Dict[int, float]
     return result
 
 
+def cross_layer_switch_rate(topk_idx_list: List[torch.Tensor]) -> float:
+    """
+    Fraction of consecutive-layer, same-token pairs where the top-1 expert
+    index changes -- the decode-time analogue of switch_rate (Appendix C).
+
+    Only a meaningful cache-cost proxy when experts are shared across layers
+    (ModelConfig.share_experts_across_layers=True): otherwise expert index i
+    at layer l and layer l+1 are different weight tensors regardless of
+    whether the index matches, so a "non-switch" would not avoid a real load.
+
+    topk_idx_list : list of [B, T, top_k] tensors, one per layer
+    Returns       : float in [0, 1]
+    """
+    if len(topk_idx_list) < 2:
+        return 0.0
+
+    total_switches = 0.0
+    total_pairs = 0.0
+    for l in range(len(topk_idx_list) - 1):
+        top1_l = topk_idx_list[l][:, :, 0]
+        top1_l1 = topk_idx_list[l + 1][:, :, 0]
+        switches = (top1_l != top1_l1).float()
+        total_switches += switches.sum().item()
+        total_pairs += switches.numel()
+
+    return total_switches / total_pairs if total_pairs > 0 else 0.0
+
+
 def utilisation_entropy(topk_idx_list: List[torch.Tensor], n_experts: int) -> float:
     """
     Shannon entropy of the empirical expert usage distribution (averaged over layers).
@@ -158,10 +186,12 @@ class MetricsAccumulator:
         ue = utilisation_entropy(merged, self.n_experts)
         chr_ = lru_cache_hit_rate(merged, cache_size=2)
         per_layer = per_layer_switch_rate(merged)
+        cross_sr = cross_layer_switch_rate(merged)
 
         return {
             "switch_rate": sr,
             "utilisation_entropy": ue,
             "lru_cache_hit_rate": chr_,
             "per_layer_switch_rate": per_layer,
+            "cross_layer_switch_rate": cross_sr,
         }

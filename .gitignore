@@ -1,5 +1,4 @@
-# LaTeX
-*.tex
+# LaTeX build artifacts (source .tex/.bib/.sty/.bst files are tracked)
 *.aux
 *.log
 *.bbl
@@ -7,6 +6,8 @@
 *.out
 *.pdf
 *.synctex.gz
+*.fdb_latexmk
+*.fls
 
 # Python
 __pycache__/
@@ -20,6 +21,16 @@ __pycache__/
 # Checkpoints and results
 out/
 out_old/
+out_ext/
+out_large/
+out_multiseed/
+out_paper/
+out_slimpajama/
+out_good_five_methods/
+
+# Raw dataset caches
+.cache_raw/
+.cache_raw_slimpajama/
 
 # uv
 .python-version

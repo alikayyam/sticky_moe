@@ -1,0 +1,28 @@
+[
+  {
+    "total_tokens": 212992,
+    "total_misses": 97862,
+    "measured_miss_rate": 0.45946326622596156,
+    "total_transfer_ms": 6292.316205333918,
+    "avg_transfer_ms_per_token": 0.02954250021284329,
+    "avg_transfer_ms_per_miss": 0.06429785008822544,
+    "expert_param_bytes": 524288,
+    "cache_size": 2,
+    "checkpoint": "out_good_five_methods/remoe_small.pt",
+    "model": "small",
+    "variant": "remoe"
+  },
+  {
+    "total_tokens": 212992,
+    "total_misses": 32543,
+    "measured_miss_rate": 0.15278977614182693,
+    "total_transfer_ms": 2093.8297822140157,
+    "avg_transfer_ms_per_token": 0.009830555993718147,
+    "avg_transfer_ms_per_miss": 0.06434040445607399,
+    "expert_param_bytes": 524288,
+    "cache_size": 2,
+    "checkpoint": "out_good_five_methods/oracle_small.pt",
+    "model": "small",
+    "variant": "oracle"
+  }
+]
